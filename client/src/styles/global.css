@@ -1,0 +1,52 @@
+:root {
+  --text: #040f16;
+  --blue: #3b28cc;
+  --light-blue: #87bfff;
+  --dark-blue: #023047;
+  --pale-text: #374a55;
+
+  --bd: #b5c4ca;
+  --bg: #e5ecee;
+
+  --header: "Momo Trust Display", sans-serif;
+  --texts: "Roboto Mono", monospace;
+
+  letter-spacing: 0.18px;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #001233;
+    --text: #e1eff6;
+  }
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--texts);
+}
+
+.header {
+  font-family: var(--header);
+}
+
+.first {
+  color: var(--blue);
+}
+.second {
+  color: var(--light-blue);
+}
+
+/* @media (max-width: 1024px) {
+}
+
+@media (max-width: 767px) {
+} */

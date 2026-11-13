@@ -1,0 +1,30 @@
+import {
+  emailValidation,
+  nameValidation,
+  passwordValidation,
+  usernameValidation,
+} from "./auth.validation.js";
+
+export const signupMiddleware = (req, res, next) => {
+  try {
+    const { firstname, lastname, username, email, password } = req.body;
+
+    nameValidation(firstname, "firstname");
+    nameValidation(lastname, "lastname");
+    const usernameV = usernameValidation(username);
+    const emailV = emailValidation(email);
+    const passwordV = passwordValidation(password);
+
+    req.body = {
+      firstname,
+      lastname,
+      ...usernameV,
+      ...emailV,
+      ...passwordV,
+    };
+
+    next();
+  } catch (error) {
+    next(error);
+  }
+};

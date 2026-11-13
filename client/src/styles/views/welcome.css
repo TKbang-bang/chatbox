@@ -1,0 +1,144 @@
+.welcome {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100svh;
+  width: 100vw;
+  position: relative;
+
+  .logo {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: absolute;
+    top: 1rem;
+    left: 1rem;
+    text-decoration: none;
+    text-transform: uppercase;
+
+    h1 {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 0.2rem;
+      font-size: 1.6rem;
+
+      svg {
+        width: 1.8rem;
+        height: 1.8rem;
+        fill: var(--blue);
+      }
+    }
+  }
+
+  .container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+
+    .w {
+      font-size: 4rem;
+    }
+    .w2 {
+      font-size: 2rem;
+      margin-bottom: 2rem;
+    }
+
+    p {
+      color: var(--pale-text);
+      max-width: 40rem;
+    }
+
+    .btns {
+      margin-top: 2rem;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 2rem;
+
+      span {
+        color: var(--pale-text);
+      }
+
+      a {
+        border: 1px solid var(--bd);
+        width: 10rem;
+        height: 2.8rem;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        text-decoration: none;
+        border-radius: 0.5rem;
+        font-weight: bold;
+        font-size: 1rem;
+        transition: 0.2s linear;
+
+        &:hover {
+          font-size: 0.95rem;
+        }
+
+        &.su {
+          border: 2px solid var(--text);
+          color: var(--text);
+
+          &:hover {
+            background-color: var(--bd);
+          }
+        }
+
+        &.si {
+          background-color: var(--blue);
+          color: var(--bg);
+
+          &:hover {
+            background-color: var(--dark-blue);
+          }
+        }
+      }
+    }
+  }
+}
+
+/* @media (max-width: 1024px) {
+}
+*/
+
+@media (max-width: 767px) {
+  .welcome {
+    .logo {
+      top: 0.5rem;
+      left: 0.5rem;
+
+      h1 {
+        font-size: 1.4rem;
+      }
+    }
+
+    .container {
+      padding: 1rem;
+
+      .w {
+        font-size: 3rem;
+      }
+      .w2 {
+        font-size: 1.8rem;
+        margin-bottom: 1rem;
+      }
+
+      p {
+        max-width: 100%;
+      }
+
+      .btns {
+        margin-top: 2rem;
+        gap: 0.5rem;
+        flex-direction: column;
+
+        a {
+          width: 16rem;
+        }
+      }
+    }
+  }
+}
