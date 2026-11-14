@@ -30,3 +30,20 @@ export const signupService = async (
 
   return rows[0].id;
 };
+
+export const signinService = async (email, password) => {
+  // verify if email is in db
+  const userByEmail = await getUserByEmail(email);
+  if (!userByEmail)
+    throw new ServerError("Password or email may be incorrect", 409);
+
+  // verify if the password is correct
+  const isPasswordCorrect = await bcrypt.compare(
+    password,
+    userByEmail.password,
+  );
+  if (!isPasswordCorrect)
+    throw new ServerError("Password or email may be incorrect", 409);
+
+  return userByEmail.id;
+};

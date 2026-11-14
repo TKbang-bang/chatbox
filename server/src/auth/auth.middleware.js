@@ -28,3 +28,21 @@ export const signupMiddleware = (req, res, next) => {
     next(error);
   }
 };
+
+export const signinMiddleware = (req, res, next) => {
+  try {
+    const { email, password } = req.body;
+
+    const emailV = emailValidation(email);
+    const passwordV = passwordValidation(password);
+
+    req.body = {
+      ...emailV,
+      ...passwordV,
+    };
+
+    next();
+  } catch (error) {
+    next(error);
+  }
+};
