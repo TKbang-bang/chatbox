@@ -6,7 +6,7 @@ import axios from "axios";
 import Welcome from "./views/Welcome";
 import Signup from "./views/auth/Signup";
 import Signin from "./views/auth/Signin";
-import Chats from "./views/Chats";
+import Home from "./views/Home";
 
 axios.defaults.baseURL = import.meta.env.VITE_SERVER_URL;
 axios.defaults.withCredentials = true;
@@ -18,7 +18,7 @@ function App() {
         <Route path="/" element={<Welcome />} />
         <Route path="/signup" element={<Signup />} />
         <Route path="/signin" element={<Signin />} />
-        <Route path="/chats" element={<Chats />} />
+        <Route path="/*" element={<Home />} />
       </Routes>
 
       <Toaster position="top-center" richColors duration={2500} />

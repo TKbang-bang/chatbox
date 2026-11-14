@@ -1,9 +1,9 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { VisibilityIcon, VisibilityOfIcon } from "../../svg/icons";
 import "../../styles/views/signup.css";
-import { signinService } from "../../services/auth.service";
+import { signinService, verifySession } from "../../services/auth.service";
 
 function Signin() {
   const [email, setEmail] = useState("");
@@ -33,6 +33,17 @@ function Signin() {
       return toast.error(error.response?.data?.error?.message);
     }
   };
+
+  useEffect(() => {
+    const sVerify = async () => {
+      const res = await verifySession();
+      if (res.success) return (window.location = "/chats");
+
+      return;
+    };
+
+    sVerify();
+  }, []);
 
   return (
     <main className="signup">

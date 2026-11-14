@@ -1,8 +1,20 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { ChatBox } from "../svg/icons";
 import "../styles/views/welcome.css";
+import { verifySession } from "../services/auth.service";
 
 function Welcome() {
+  useEffect(() => {
+    const sVerify = async () => {
+      const res = await verifySession();
+      if (res.success) return (window.location = "/chats");
+
+      return;
+    };
+
+    sVerify();
+  }, []);
+
   return (
     <main className="welcome">
       <a href="/" className="header first logo">

@@ -1,6 +1,6 @@
 import axios from "axios";
 
-import { setAccessToken } from "./tokens.service.js";
+import { getAccessToken, setAccessToken } from "./tokens.service.js";
 
 export const signupService = async (
   firstname,
@@ -48,4 +48,24 @@ export const signinService = async (email, password) => {
     success: true,
     message: response.data.message,
   };
+};
+
+export const verifySession = async () => {
+  const accessToken = getAccessToken();
+
+  const response = await axios.get("/auth/is_logged", {
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
+
+  if (response.status != 204)
+    return {
+      success: false,
+      message: response.data.error.message,
+    };
+
+  if (response.headers["access-token"]) {
+    setAccessToken(response.headers["access-token"]);
+  }
+
+  return { success: true };
 };

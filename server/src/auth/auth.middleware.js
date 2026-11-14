@@ -46,3 +46,7 @@ export const signinMiddleware = (req, res, next) => {
     next(error);
   }
 };
+
+export const isUserLogged = (req, res, next) => {
+  res.status(204).end();
+};
