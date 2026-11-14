@@ -42,6 +42,7 @@ export const emailValidation = (email) => {
 
 export const passwordValidation = (password) => {
   if (!password) throw new ServerError("Password is required", 400);
+  password = password.toString();
   if (password.length < 8 || password.length > 20)
     throw new ServerError(
       "Password should be between 8 and 20 characters",

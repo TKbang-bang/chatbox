@@ -22,6 +22,8 @@ export const signupController = async (req, res, next) => {
     // sendig tokens to client
     return sendingCookies(res, accessToken, refreshToken, "Signup successfuly");
   } catch (error) {
+    console.log(error);
+
     next(error);
   }
 };
