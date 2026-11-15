@@ -28,11 +28,6 @@ const sessionMiddleware = async (req, res, next) => {
     } else if (areTokenValid.level == "b") {
       req.userID = areTokenValid.userID;
 
-      console.log({
-        newAccessToken: areTokenValid.tokens.newAccessToken,
-        newRefreshToken: areTokenValid.tokens.newRefreshToken,
-      });
-
       // set new tokens in response
       res.cookie(
         "refreshToken",

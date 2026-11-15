@@ -1,4 +1,5 @@
-import React from "react";
+import React, { useContext } from "react";
+import { SocketContext } from "../../contexts/socket.context";
 
 function EmptyChat() {
   return (
