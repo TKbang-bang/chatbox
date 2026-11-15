@@ -1,6 +1,7 @@
 import { Server } from "socket.io";
 
 import { ioAuth } from "./socket.auth.js";
+import { setUserOnline } from "./socket.service.js";
 
 const ioConnection = (server) => {
   const io = new Server(server, {
@@ -14,8 +15,10 @@ const ioConnection = (server) => {
   // auth
   io.use(ioAuth);
 
+  const onlineUsers = new Map();
+
   io.on("connection", (socket) => {
-    console.log(`user connected ${socket.id}, with id: ${socket.userID}`);
+    setUserOnline(socket, onlineUsers);
   });
 };
 
