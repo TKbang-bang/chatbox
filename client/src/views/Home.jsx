@@ -1,9 +1,12 @@
 import React, { useEffect } from "react";
 import { Routes, Route } from "react-router-dom";
-import EmptyChat from "./chats/EmptyChat";
-import Chat from "./chats/Chat";
 import { verifySession } from "../services/auth.service";
 import SocketContextProvider from "../contexts/socket.context";
+import "../styles/views/home.css";
+import ChatContainer from "./ChatContainer";
+import NavigationNav from "../components/Navigation";
+import Discover from "./Discover";
+import Profile from "./Profile";
 
 function Home() {
   const sVerify = async () => {
@@ -25,11 +28,12 @@ function Home() {
   return (
     <SocketContextProvider>
       <main className="home">
-        <button onClick={() => sVerify()}>Clic</button>
+        <NavigationNav />
 
         <Routes>
-          <Route path="/chats/" element={<EmptyChat />} />
-          <Route path="/chats/:chatId" element={<Chat />} />
+          <Route path="/chats/*" element={<ChatContainer />} />
+          <Route path="/discover" element={<Discover />} />
+          <Route path="/profile" element={<Profile />} />
         </Routes>
       </main>
     </SocketContextProvider>
