@@ -5,10 +5,10 @@ function Chat() {
   const { chatId } = useParams();
 
   return (
-    <div>
+    <section className="chat">
       <h1>Chat</h1>
       <h2>{chatId}</h2>
-    </div>
+    </section>
   );
 }
 

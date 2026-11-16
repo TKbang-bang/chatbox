@@ -1,14 +1,15 @@
 import React from "react";
 import { NavLink } from "react-router-dom";
+
 import { ChatBox, ChatIcon, DiscoverIcon } from "../svg/icons";
-import "../styles/components/navigation_nav.css";
 
 import noUser from "../assets/no_user.png";
+import "../styles/components/navigation_nav.css";
 
 function NavigationNav() {
   return (
-    <nav className="navigation_nav">
-      <NavLink to={"/chats"} className="header first logo">
+    <nav className="navigation_nav" aria-label="Main navigation">
+      <NavLink to="/chats" className="header first logo">
         <h1>
           <ChatBox />
           <span>ChatBox</span>
@@ -17,20 +18,22 @@ function NavigationNav() {
 
       <ul>
         <li>
-          <NavLink to={"/chats"}>
+          <NavLink to="/chats">
             <ChatIcon />
             <span>Chats</span>
           </NavLink>
         </li>
+
         <li>
-          <NavLink to={"/discover"}>
+          <NavLink to="/discover">
             <DiscoverIcon />
             <span>Discover</span>
           </NavLink>
         </li>
+
         <li>
-          <NavLink to={"/profile"}>
-            <img src={noUser} alt="name" />
+          <NavLink to="/profile">
+            <img src={noUser} alt="" />
             <span>Profile</span>
           </NavLink>
         </li>

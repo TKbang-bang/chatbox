@@ -3,9 +3,9 @@ import { SocketContext } from "../../contexts/socket.context";
 
 function EmptyChat() {
   return (
-    <div>
+    <section className="empty_chat">
       <h1>Empty chat</h1>
-    </div>
+    </section>
   );
 }
 

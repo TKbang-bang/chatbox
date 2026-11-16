@@ -1,0 +1,14 @@
+.chat_container {
+  display: flex;
+  justify-content: flex-start;
+  align-items: flex-start;
+  width: 100%;
+}
+
+@media (max-width: 1024px) {
+  .chat_container {
+    section {
+      display: none;
+    }
+  }
+}
