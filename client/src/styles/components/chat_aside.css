@@ -1,5 +1,6 @@
 .chat_aside {
   height: 100svh;
+  max-height: 100svh;
   width: 25rem;
   border: 1px solid var(--bd);
 

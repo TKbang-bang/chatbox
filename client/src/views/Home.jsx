@@ -32,7 +32,8 @@ function Home() {
 
         <Routes>
           <Route path="/chats/*" element={<ChatContainer />} />
-          <Route path="/discover" element={<Discover />} />
+          <Route path="/discover/:type" element={<Discover />} />
+          <Route path="/discover/*" element={<Discover />} />
           <Route path="/profile" element={<Profile />} />
         </Routes>
       </main>
