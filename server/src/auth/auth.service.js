@@ -2,7 +2,7 @@ import bcrypt from "bcrypt";
 
 import { getUserByEmail, getUserByUsername } from "../helpers/users.helper.js";
 import ServerError from "../middlewares/server.error.js";
-import pool from "../configs/db/pool.js";
+import pool from "../database/pool.js";
 
 export const signupService = async (
   firstname,

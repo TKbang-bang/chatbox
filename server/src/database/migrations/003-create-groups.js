@@ -1,0 +1,18 @@
+export const up = async (client) => {
+  await client.query(`
+    CREATE TABLE groups (
+      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      chat_id UUID NOT NULL,
+      name VARCHAR(50) NOT NULL,
+      description TEXT,
+      avatar TEXT,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+
+      CONSTRAINT unique_group_chat_id
+        UNIQUE(chat_id),
+      CONSTRAINT groups_chat_fk
+        FOREIGN KEY (chat_id)
+        REFERENCES chats(id)
+    );
+  `);
+};

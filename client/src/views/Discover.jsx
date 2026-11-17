@@ -4,11 +4,21 @@ import { NavLink, useNavigate, useParams } from "react-router-dom";
 import "../styles/views/discover.css";
 
 import noUser from "../assets/no_user.png";
+import { getDiscoverDataService } from "../services/discover.service";
+import { toast } from "sonner";
 
 function Discover() {
-  const [value, setValue] = useState("");
-  const navigate = useNavigate();
   const { type } = useParams();
+
+  const [value, setValue] = useState("");
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(10);
+
+  const navigate = useNavigate();
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+  };
 
   useEffect(() => {
     if (
@@ -16,11 +26,16 @@ function Discover() {
       window.location.pathname == "/discover/"
     )
       navigate("/discover/all");
-  }, [window.location.pathname]);
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-  };
+    const getData = async () => {
+      const res = await getDiscoverDataService(type, page, limit);
+      if (!res.success) return toast.error(res.message);
+
+      return toast.success("success");
+    };
+
+    getData();
+  }, [window.location.pathname]);
 
   return (
     <section className="discover">

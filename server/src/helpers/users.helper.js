@@ -1,4 +1,4 @@
-import pool from "../configs/db/pool.js";
+import pool from "../database/pool.js";
 
 export const getUserByEmail = async (email) => {
   const { rows } = await pool.query(`SELECT * FROM users WHERE email = $1`, [
