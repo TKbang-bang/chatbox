@@ -31,6 +31,7 @@ function Discover() {
       const res = await getDiscoverDataService(type, page, limit);
       if (!res.success) return toast.error(res.message);
 
+      console.log({ data: res.data });
       return toast.success("success");
     };
 
