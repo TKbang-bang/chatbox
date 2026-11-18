@@ -21,3 +21,17 @@ export const getUserById = async (id) => {
 
   return rows[0];
 };
+
+export const sendUserRequest = async (userID, id) => {
+  await pool.query(
+    "INSERT INTO users_requests (sender_user_id, to_user_id) VALUES ($1, $2)",
+    [userID, id],
+  );
+};
+
+export const cancelUserRequest = async (userID, id) => {
+  await pool.query(
+    "DELETE FROM users_requests WHERE sender_user_id = $1 AND to_user_id = $2",
+    [userID, id],
+  );
+};

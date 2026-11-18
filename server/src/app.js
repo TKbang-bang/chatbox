@@ -15,7 +15,7 @@ app.use(
     origin: process.env.CLIENT_URL,
     credentials: true,
     exposedHeaders: ["access-token"],
-    methods: ["GET", "POST"],
+    methods: ["GET", "POST", "DELETE"],
   }),
 );
 app.use(cookieParser());

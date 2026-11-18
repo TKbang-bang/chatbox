@@ -6,6 +6,10 @@ import "../styles/views/discover.css";
 import noUser from "../assets/no_user.png";
 import { getDiscoverDataService } from "../services/discover.service";
 import { toast } from "sonner";
+import {
+  cancelRequestService_,
+  sendRequestService_,
+} from "../services/activities.service";
 
 function Discover() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -36,9 +40,32 @@ function Discover() {
     setSearchParams(params);
   };
 
-  // const handleGetMoreData = () => {
-  //   setPage(page + 1);
-  // };
+  const handleSendRequest = async (id, type) => {
+    const res = await sendRequestService_(id, type);
+    if (!res.success) return toast.error(res.message);
+
+    setData(
+      data.map((dt) => {
+        if (dt.id == id) dt.has_sent_request = true;
+        return dt;
+      }),
+    );
+
+    toast.success(res.message);
+  };
+  const handleCancelRequest = async (id, type) => {
+    const res = await cancelRequestService_(id, type);
+    if (!res.success) return toast.error(res.message);
+
+    setData(
+      data.map((dt) => {
+        if (dt.id == id) dt.has_sent_request = false;
+        return dt;
+      }),
+    );
+
+    toast.warning(res.message);
+  };
 
   useEffect(() => {
     setValue(query);
@@ -174,9 +201,16 @@ function Discover() {
                     </div>
 
                     {dt.has_sent_request ? (
-                      <button className="cancel">Cancel request</button>
+                      <button
+                        className="cancel"
+                        onClick={() => handleCancelRequest(dt.id, dt.type)}
+                      >
+                        Cancel request
+                      </button>
                     ) : (
-                      <button>Send request</button>
+                      <button onClick={() => handleSendRequest(dt.id, dt.type)}>
+                        Send request
+                      </button>
                     )}
                   </article>
                 )}

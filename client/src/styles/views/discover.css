@@ -216,6 +216,10 @@
         height: 2rem;
         font-weight: bold;
         border-radius: 0.2rem;
+
+        &.cancel {
+          background-color: var(--light-blue);
+        }
       }
     }
   }
