@@ -2,16 +2,16 @@ import { getDiscoverDataService } from "./search.service.js";
 
 export const getDiscoverDataController = async (req, res, next) => {
   try {
-    const { type } = req.params;
-    const { page, limit } = req.newQueries;
+    const { t, q, page, limit } = req.newQueries;
     const { userID } = req;
 
-    const discoverData = await getDiscoverDataService(
+    const discoverData = await getDiscoverDataService({
       userID,
-      type,
+      type: t,
+      q,
       page,
       limit,
-    );
+    });
 
     res.status(200).json(discoverData);
   } catch (error) {

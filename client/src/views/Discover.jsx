@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from "react";
-import { GroupIcon, SearhIcon, UserIcon } from "../svg/icons";
-import { NavLink, useNavigate, useParams } from "react-router-dom";
+import React, { useEffect, useState, useRef } from "react";
+import { GroupIcon, SadIcon, SearhIcon, UserIcon } from "../svg/icons";
+import { NavLink, useNavigate, useSearchParams } from "react-router-dom";
 import "../styles/views/discover.css";
 
 import noUser from "../assets/no_user.png";
@@ -8,35 +8,102 @@ import { getDiscoverDataService } from "../services/discover.service";
 import { toast } from "sonner";
 
 function Discover() {
-  const { type } = useParams();
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const type = searchParams.get("t") || "all";
+  const query = searchParams.get("q") || "";
 
   const [value, setValue] = useState("");
+  const [data, setData] = useState([]);
+  const [pagination, setPagination] = useState({});
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(10);
 
-  const navigate = useNavigate();
+  const observerRef = useRef(null);
+  const [loading, setLoading] = useState(false);
 
   const handleSubmit = (e) => {
     e.preventDefault();
+
+    const params = {
+      t: type,
+    };
+
+    if (value.trim()) {
+      params.q = value.trim();
+    }
+
+    setSearchParams(params);
   };
 
+  // const handleGetMoreData = () => {
+  //   setPage(page + 1);
+  // };
+
   useEffect(() => {
-    if (
-      window.location.pathname == "/discover" ||
-      window.location.pathname == "/discover/"
-    )
-      navigate("/discover/all");
+    setValue(query);
+    setPage(1);
+  }, [query, type]);
 
+  // useEffect(() => {
+  //   const getData = async () => {
+  //     const res = await getDiscoverDataService(type, query, page, limit);
+  //     if (!res.success) return toast.error(res.message);
+
+  //     page > 1 ? setData((prev) => [...prev, ...res.data]) : setData(res.data);
+  //     // setData(res.data);
+  //     setPagination(res.pagination);
+
+  //     console.log({ res });
+  //   };
+
+  //   getData();
+  // }, [type, query, page, limit]);
+
+  useEffect(() => {
     const getData = async () => {
-      const res = await getDiscoverDataService(type, page, limit);
-      if (!res.success) return toast.error(res.message);
+      setLoading(true);
 
-      console.log({ data: res.data });
-      return toast.success("success");
+      try {
+        const res = await getDiscoverDataService(type, query, page, limit);
+        if (!res.success) {
+          toast.error(res.message);
+          return;
+        }
+
+        setData((prev) => (page > 1 ? [...prev, ...res.data] : res.data));
+        setPagination(res.pagination);
+      } catch (error) {
+        toast.error("Something went wrong");
+      } finally {
+        setLoading(false);
+      }
     };
 
     getData();
-  }, [window.location.pathname]);
+  }, [type, query, page, limit]);
+
+  useEffect(() => {
+    const element = observerRef.current;
+    if (!element || !pagination.hasNextPage || loading) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting) {
+          observer.disconnect();
+          setPage((prev) => prev + 1);
+        }
+      },
+      {
+        root: null,
+        rootMargin: "200px",
+        threshold: 0,
+      },
+    );
+    observer.observe(element);
+
+    return () => observer.disconnect();
+  }, [pagination.hasNextPage, loading]);
 
   return (
     <section className="discover">
@@ -56,186 +123,106 @@ function Discover() {
 
         <ul>
           <li>
-            <NavLink to={"/discover/all"}>All</NavLink>
+            <NavLink
+              className={() => (type === "all" ? "active" : "")}
+              to={`/discover?t=all${query ? `&q=${encodeURIComponent(query)}` : ""}`}
+            >
+              All
+            </NavLink>
           </li>
+
           <li>
-            <NavLink to={"/discover/users"}>Users</NavLink>
+            <NavLink
+              className={() => (type === "users" ? "active" : "")}
+              to={`/discover?t=users${query ? `&q=${encodeURIComponent(query)}` : ""}`}
+            >
+              Users
+            </NavLink>
           </li>
+
           <li>
-            <NavLink to={"/discover/groups"}>Groups</NavLink>
+            <NavLink
+              className={() => (type === "groups" ? "active" : "")}
+              to={`/discover?t=groups${query ? `&q=${encodeURIComponent(query)}` : ""}`}
+            >
+              Groups
+            </NavLink>
           </li>
         </ul>
       </div>
 
       <div className="discover_result">
-        <article>
-          <img src={noUser} alt="username" />
+        {data.length > 0 ? (
+          <>
+            {data.map((dt) => (
+              <>
+                {dt.type == "user" && (
+                  <article key={dt.id}>
+                    <img src={dt.avatar ?? noUser} alt={dt.username} />
 
-          <div className="info">
-            <h2 className="name">
-              <span>User One</span>
-              <span className="svg_span">
-                <UserIcon />
-              </span>
-            </h2>
+                    <div className="info">
+                      <h2 className="name">
+                        <span>
+                          {dt.firstname} {dt.lastname}
+                        </span>
+                        <span className="svg_span">
+                          <UserIcon />
+                        </span>
+                      </h2>
 
-            <p>username</p>
+                      <p>{dt.username}</p>
+                    </div>
+
+                    {dt.has_sent_request ? (
+                      <button className="cancel">Cancel request</button>
+                    ) : (
+                      <button>Send request</button>
+                    )}
+                  </article>
+                )}
+                {dt.type == "group" && (
+                  <article key={dt.id}>
+                    <img src={dt.avatar} alt={dt.name} />
+
+                    <div className="info">
+                      <h2 className="name">
+                        <span>{dt.name}</span>
+                        <span className="svg_span">
+                          <GroupIcon />
+                        </span>
+                      </h2>
+
+                      <p>{dt.amount_of_members}</p>
+                    </div>
+
+                    {dt.has_sent_request ? (
+                      <button className="cancel">Cancel request</button>
+                    ) : (
+                      <button>Send request</button>
+                    )}
+                  </article>
+                )}
+              </>
+            ))}
+          </>
+        ) : (
+          <div className="not_found">
+            <h1>
+              <SadIcon />
+              <span>No Data found</span>
+            </h1>
           </div>
+        )}
 
-          <button>Send request</button>
-        </article>
+        {pagination.hasNextPage && (
+          <div className="observer" ref={observerRef}></div>
+        )}
 
-        <article>
-          <img src={noUser} alt="username" />
-
-          <div className="info">
-            <h2 className="name">
-              <span>bang group</span>
-              <span className="svg_span">
-                <GroupIcon />
-              </span>
-            </h2>
-
-            <p>11k members</p>
-          </div>
-
-          <button>Send request</button>
-        </article>
-
-        <article>
-          <img src={noUser} alt="username" />
-
-          <div className="info">
-            <h2 className="name">
-              <span>User One</span>
-              <span className="svg_span">
-                <UserIcon />
-              </span>
-            </h2>
-
-            <p>username</p>
-          </div>
-
-          <button>Send request</button>
-        </article>
-
-        <article>
-          <img src={noUser} alt="username" />
-
-          <div className="info">
-            <h2 className="name">
-              <span>User One</span>
-              <span className="svg_span">
-                <UserIcon />
-              </span>
-            </h2>
-
-            <p>username</p>
-          </div>
-
-          <button>Send request</button>
-        </article>
-
-        <article>
-          <img src={noUser} alt="username" />
-
-          <div className="info">
-            <h2 className="name">
-              <span>User One</span>
-              <span className="svg_span">
-                <UserIcon />
-              </span>
-            </h2>
-
-            <p>username</p>
-          </div>
-
-          <button>Send request</button>
-        </article>
-        <article>
-          <img src={noUser} alt="username" />
-
-          <div className="info">
-            <h2 className="name">
-              <span>User One</span>
-              <span className="svg_span">
-                <UserIcon />
-              </span>
-            </h2>
-
-            <p>username</p>
-          </div>
-
-          <button>Send request</button>
-        </article>
-
-        <article>
-          <img src={noUser} alt="username" />
-
-          <div className="info">
-            <h2 className="name">
-              <span>bang group</span>
-              <span className="svg_span">
-                <GroupIcon />
-              </span>
-            </h2>
-
-            <p>11k members</p>
-          </div>
-
-          <button>Send request</button>
-        </article>
-
-        <article>
-          <img src={noUser} alt="username" />
-
-          <div className="info">
-            <h2 className="name">
-              <span>User One</span>
-              <span className="svg_span">
-                <UserIcon />
-              </span>
-            </h2>
-
-            <p>username</p>
-          </div>
-
-          <button>Send request</button>
-        </article>
-
-        <article>
-          <img src={noUser} alt="username" />
-
-          <div className="info">
-            <h2 className="name">
-              <span>User One</span>
-              <span className="svg_span">
-                <UserIcon />
-              </span>
-            </h2>
-
-            <p>username</p>
-          </div>
-
-          <button>Send request</button>
-        </article>
-
-        <article>
-          <img src={noUser} alt="username" />
-
-          <div className="info">
-            <h2 className="name">
-              <span>User One</span>
-              <span className="svg_span">
-                <UserIcon />
-              </span>
-            </h2>
-
-            <p>username</p>
-          </div>
-
-          <button>Send request</button>
-        </article>
+        {/* {pagination.hasNextPage && (
+          <button className="next_page" onClick={handleGetMoreData}>
+            Load more
+          </button>
+        )} */}
       </div>
     </section>
   );

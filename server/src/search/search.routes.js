@@ -5,7 +5,7 @@ import { getDiscoverDataMiddleware } from "./search.middleware.js";
 const searchRoutes = Router();
 
 searchRoutes.get(
-  "/discover/:type",
+  "/discover",
   getDiscoverDataMiddleware,
   getDiscoverDataController,
 );

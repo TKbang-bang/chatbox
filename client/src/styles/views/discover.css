@@ -6,6 +6,51 @@
   flex-direction: column;
   overflow: hidden;
 
+  .next_page {
+    background-color: var(--dark-blue);
+    color: var(--bg);
+    font-size: 0.9rem;
+    margin-block: 2rem;
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 0.3rem;
+    cursor: pointer;
+
+    &:active {
+      background-color: var(--text);
+    }
+  }
+
+  .observer {
+    width: 100%;
+    margin-block: 1rem;
+  }
+
+  .not_found {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    padding-top: 3rem;
+
+    h1 {
+      font-size: 3rem;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      /* flex-direction: column; */
+      color: var(--bd);
+      fill: var(--bd);
+      gap: 0.5rem;
+
+      svg {
+        width: 5rem;
+        height: 5rem;
+        fill: inherit;
+      }
+    }
+  }
+
   .discover_header {
     flex-shrink: 0;
     border-bottom: 1px solid var(--bd);

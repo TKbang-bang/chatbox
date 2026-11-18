@@ -25,7 +25,7 @@ function NavigationNav() {
         </li>
 
         <li>
-          <NavLink to="/discover/">
+          <NavLink to="/discover?t=all">
             <DiscoverIcon />
             <span>Discover</span>
           </NavLink>

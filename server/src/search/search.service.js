@@ -1,135 +1,228 @@
 import pool from "../database/pool.js";
 import ServerError from "../middlewares/server.error.js";
 
-export const getDiscoverDataService = async (userID, type, page, limit) => {
-  const where = () => {
-    if (type == "all") {
-      return "true";
-    } else if (type == "users") {
-      return `type = 'user'`;
-    } else if (type == "groups") {
-      return `type = 'group'`;
-    } else {
-      throw new ServerError("How did you mock my middleware bro???", 400);
-    }
-  };
+export const getDiscoverDataService = async ({
+  userID,
+  type,
+  q,
+  page,
+  limit,
+}) => {
+  const conditions = [];
+  const values = [userID];
+
+  if (type === "users") {
+    conditions.push(`type = 'user'`);
+  } else if (type === "groups") {
+    conditions.push(`type = 'group'`);
+  }
+
+  if (q?.trim()) {
+    values.push(`%${q.trim()}%`);
+
+    const searchIndex = values.length;
+
+    conditions.push(`
+      (
+        (
+          type = 'user'
+          AND (
+            firstname ILIKE $${searchIndex}
+            OR lastname ILIKE $${searchIndex}
+            OR username ILIKE $${searchIndex}
+          )
+        )
+        OR
+        (
+          type = 'group'
+          AND name ILIKE $${searchIndex}
+        )
+      )
+    `);
+  }
+
+  const where = conditions.length ? conditions.join(" AND ") : "TRUE";
+
+  values.push(limit);
+  const limitIndex = values.length;
+
+  values.push((page - 1) * limit);
+  const offsetIndex = values.length;
 
   const { rows } = await pool.query(
     `
-        SELECT * FROM (
-            WITH my_chats AS (
-                SELECT
-                    c.*
-                FROM chats c
-                JOIN chats_participants cpts
-                ON cpts.chat_id = c.id
-                WHERE cpts.user_id = $1
-            ),
-            my_blocked_users AS (
-                SELECT * FROM blocked_users
-                WHERE blocker_user_id = $1
-            ),
-            my_users_requests AS (
-                SELECT * FROM users_requests
-                WHERE sender_user_id = $1
-            ),
-            my_groups_requests AS (
-                SELECT * FROM groups_requests
-                WHERE sender_user_id = $1
-            ),
-            discovered_users AS (
-                SELECT
-                    u.id,
-                    u.firstname,
-                    u.lastname,
-                    u.username,
-                    u.avatar,
-                    (
-                    SELECT c.id
-                    FROM chats c
-                    JOIN chats_participants cpts1 ON cpts1.chat_id = c.id AND cpts1.user_id = u.id
-                    JOIN chats_participants cppts2 ON cppts2.chat_id = c.id AND cppts2.user_id = $1
-                    WHERE c.chat_type = 'user'
-                    LIMIT 1
-                    ) AS chat_id
-                FROM users u
-            ),
-            discovered_groups AS (
-                SELECT
-                    g.id,
-                    g.chat_id,
-                    g.name,
-                    g.avatar,
-                    COUNT(cpts.*) OVER () AS amount_of_members
-                FROM groups g
-                LEFT JOIN chats_participants cpts
-                ON g.chat_id = cpts.chat_id
-            )
+      WITH my_chats AS (
+        SELECT
+          c.id
+        FROM chats c
+        JOIN chats_participants cpts
+          ON cpts.chat_id = c.id
+        WHERE cpts.user_id = $1
+      ),
 
-            SELECT
-                du.id,
-                du.chat_id,
-                du.firstname,
-                du.lastname,
-                du.username,
-                NULL AS name,
-                du.avatar,
-                'user' AS type,
-                NULL AS amount_of_members,
-                CASE
-                    WHEN du.chat_id IN (SELECT chat_id FROM my_chats) THEN true
-                    ELSE false
-                END AS is_in_chat,
-                CASE
-                    WHEN du.id IN (SELECT to_user_id FROM my_users_requests) THEN true
-                    ELSE false
-                END AS has_sent_request,
-                CASE
-                    WHEN EXISTS (
-                        SELECT
-                            mb.blocked_user_id
-                        FROM my_blocked_users mb
-                        WHERE mb.blocked_user_id = du.id
-                    )
-                    THEN true
-                    ELSE false
-                END AS has_blocked
-            FROM discovered_users du
-            
-            UNION ALL
+      my_blocked_users AS (
+        SELECT blocked_user_id
+        FROM blocked_users
+        WHERE blocker_user_id = $1
+      ),
 
-            SELECT
-                dgs.id,
-                dgs.chat_id,
-                NULL AS firstname,
-                NULL AS lastname,
-                NULL AS username,
-                dgs.name,
-                dgs.avatar,
-                'group' AS type,
-                dgs.amount_of_members,
-                CASE
-                    WHEN dgs.chat_id IN (SELECT chat_id FROM my_chats) THEN true
-                    ELSE false
-                END AS is_in_chat,
-                CASE
-                    WHEN dgs.id IN (SELECT to_group_id FROM my_groups_requests) THEN true
-                    ELSE false
-                END AS has_sent_request,
-                false::BOOLEAN AS has_blocked
-            FROM discovered_groups dgs
-        )
-        WHERE ${where()}
+      my_users_requests AS (
+        SELECT to_user_id
+        FROM users_requests
+        WHERE sender_user_id = $1
+      ),
+
+      my_groups_requests AS (
+        SELECT to_group_id
+        FROM groups_requests
+        WHERE sender_user_id = $1
+      ),
+
+      discovered_users AS (
+        SELECT
+          u.id,
+          u.firstname,
+          u.lastname,
+          u.username,
+          u.avatar,
+
+          (
+            SELECT c.id
+            FROM chats c
+            JOIN chats_participants cp1
+              ON cp1.chat_id = c.id
+              AND cp1.user_id = u.id
+            JOIN chats_participants cp2
+              ON cp2.chat_id = c.id
+              AND cp2.user_id = $1
+            WHERE c.chat_type = 'user'
+            LIMIT 1
+          ) AS chat_id
+
+        FROM users u
+        WHERE u.id <> $1
+      ),
+
+      discovered_groups AS (
+        SELECT
+          g.id,
+          g.chat_id,
+          g.name,
+          g.avatar,
+          COUNT(cpts.user_id)::INTEGER AS amount_of_members
+
+        FROM groups g
+        LEFT JOIN chats_participants cpts
+          ON cpts.chat_id = g.chat_id
+
+        GROUP BY
+          g.id,
+          g.chat_id,
+          g.name,
+          g.avatar
+      ),
+
+      discover_data AS (
+
+        -- USERS
+        SELECT
+          du.id,
+          du.chat_id,
+          du.firstname,
+          du.lastname,
+          du.username,
+          NULL::VARCHAR AS name,
+          du.avatar,
+          'user'::TEXT AS type,
+          NULL::INTEGER AS amount_of_members,
+
+          EXISTS (
+            SELECT 1
+            FROM my_chats mc
+            WHERE mc.id = du.chat_id
+          ) AS is_in_chat,
+
+          EXISTS (
+            SELECT 1
+            FROM my_users_requests mur
+            WHERE mur.to_user_id = du.id
+          ) AS has_sent_request,
+
+          EXISTS (
+            SELECT 1
+            FROM my_blocked_users mbu
+            WHERE mbu.blocked_user_id = du.id
+          ) AS has_blocked
+
+        FROM discovered_users du
+
+        UNION ALL
+
+        -- GROUPS
+        SELECT
+          dgs.id,
+          dgs.chat_id,
+          NULL::VARCHAR AS firstname,
+          NULL::VARCHAR AS lastname,
+          NULL::VARCHAR AS username,
+          dgs.name,
+          dgs.avatar,
+          'group'::TEXT AS type,
+          dgs.amount_of_members,
+
+          EXISTS (
+            SELECT 1
+            FROM my_chats mc
+            WHERE mc.id = dgs.chat_id
+          ) AS is_in_chat,
+
+          EXISTS (
+            SELECT 1
+            FROM my_groups_requests mgr
+            WHERE mgr.to_group_id = dgs.id
+          ) AS has_sent_request,
+
+          false AS has_blocked
+
+        FROM discovered_groups dgs
+      ),
+
+      filtered_data AS (
+        SELECT *
+        FROM discover_data
+        WHERE ${where}
+      ),
+
+      paginated_data AS (
+        SELECT *
+        FROM filtered_data
         ORDER BY id
-        LIMIT $2 OFFSET $3;
+        LIMIT $${limitIndex}
+        OFFSET $${offsetIndex}
+      )
+
+      SELECT
+        COALESCE(
+          (SELECT json_agg(pd) FROM paginated_data pd),
+          '[]'::JSON
+        ) AS data,
+
+        (
+          SELECT COUNT(*)::INTEGER
+          FROM filtered_data
+        ) AS total;
     `,
-    [userID, limit, (page - 1) * limit],
+    values,
   );
 
-  const sanitizisedData = rows.map((val) => {
-    if (val.type == "user") {
+  const { data, total } = rows[0];
+
+  // Sanitize results
+  const sanitizedData = data.map((val) => {
+    if (val.type === "user") {
       return {
         id: val.id,
+        chat_id: val.chat_id,
         firstname: val.firstname,
         lastname: val.lastname,
         username: val.username,
@@ -139,9 +232,12 @@ export const getDiscoverDataService = async (userID, type, page, limit) => {
         has_sent_request: val.has_sent_request,
         has_blocked: val.has_blocked,
       };
-    } else if (val.type == "group") {
+    }
+
+    if (val.type === "group") {
       return {
         id: val.id,
+        chat_id: val.chat_id,
         name: val.name,
         avatar: val.avatar,
         type: val.type,
@@ -149,10 +245,22 @@ export const getDiscoverDataService = async (userID, type, page, limit) => {
         is_in_chat: val.is_in_chat,
         has_sent_request: val.has_sent_request,
       };
-    } else {
-      throw new ServerError("how the fuck did that happen???", 409);
     }
+
+    throw new ServerError("Unexpected discover result type", 409);
   });
 
-  return sanitizisedData;
+  const totalPages = Math.ceil(total / limit);
+
+  return {
+    data: sanitizedData,
+    pagination: {
+      page,
+      limit,
+      total,
+      total_pages: totalPages,
+      hasNextPage: page < totalPages,
+      hasPreviousPage: page > 1,
+    },
+  };
 };
