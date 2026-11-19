@@ -56,8 +56,7 @@ export const getDiscoverDataService = async ({
           c.id
         FROM chats c
         JOIN chats_participants cpts
-          ON cpts.chat_id = c.id
-        WHERE cpts.user_id = $1
+          ON cpts.chat_id = c.id AND cpts.user_id = $1
       ),
 
       my_blocked_users AS (
@@ -101,7 +100,7 @@ export const getDiscoverDataService = async ({
             JOIN chats_participants cp2
               ON cp2.chat_id = c.id
               AND cp2.user_id = $1
-            WHERE c.chat_type = 'user'
+            WHERE c.chat_type = 'users'
             LIMIT 1
           ) AS chat_id
 

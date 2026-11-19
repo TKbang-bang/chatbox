@@ -13,6 +13,7 @@ import noUser from "../assets/no_user.png";
 import { getDiscoverDataService } from "../services/discover.service";
 import { toast } from "sonner";
 import {
+  acceptRequestService_,
   diclineRequest_,
   getRequestsService_,
 } from "../services/activities.service";
@@ -43,6 +44,21 @@ function Requests() {
     );
 
     toast.success("Request declined");
+  };
+
+  const handleAcceptRequest = async (id, requestType) => {
+    const res = await acceptRequestService_(id, requestType);
+    if (!res.success) return toast.error(res.message);
+
+    setData((prev) =>
+      prev.map((item) =>
+        item.id === id && item.type === requestType
+          ? { ...item, action: "accepted" }
+          : item,
+      ),
+    );
+
+    toast.success("Request accepted");
   };
 
   useEffect(() => {
@@ -167,7 +183,12 @@ function Requests() {
                           >
                             Decline
                           </button>
-                          <button className="accept">Accept</button>
+                          <button
+                            className="accept"
+                            onClick={() => handleAcceptRequest(dt.id, dt.type)}
+                          >
+                            Accept
+                          </button>
                         </>
                       )}
                     </div>

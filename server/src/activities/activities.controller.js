@@ -1,6 +1,7 @@
 import {
   deleteRequestService,
   getRequestsService,
+  requestAcceptService,
   requestsDeclineService,
   sendRequestService,
 } from "./activities.service.js";
@@ -54,6 +55,19 @@ export const requestsDeclineController = async (req, res, next) => {
     await requestsDeclineService(userID, type, id);
 
     res.status(204).end();
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const requestAcceptController = async (req, res, next) => {
+  try {
+    const { id, type } = req.body;
+    const { userID } = req;
+
+    await requestAcceptService(userID, type, id);
+
+    res.status(201).json({ message: "Chat created" });
   } catch (error) {
     next(error);
   }
