@@ -162,13 +162,13 @@ function Requests() {
                           <h2>
                             {dt.firstname} {dt.lastname}
                           </h2>
-                          <span>
+                          <span className="arrow">
                             <RightMidArrow />
                           </span>
                           <p>Wants to be your friend</p>
                         </div>
 
-                        <p>{dt.username}</p>
+                        <p className="username">{dt.username}</p>
                       </div>
                     </div>
 
