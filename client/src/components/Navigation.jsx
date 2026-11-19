@@ -1,7 +1,7 @@
 import React from "react";
 import { NavLink } from "react-router-dom";
 
-import { ChatBox, ChatIcon, DiscoverIcon } from "../svg/icons";
+import { ChatBox, ChatIcon, DiscoverIcon, RequestsIcon } from "../svg/icons";
 
 import noUser from "../assets/no_user.png";
 import "../styles/components/navigation_nav.css";
@@ -21,6 +21,13 @@ function NavigationNav() {
           <NavLink to="/chats">
             <ChatIcon />
             <span>Chats</span>
+          </NavLink>
+        </li>
+
+        <li>
+          <NavLink to="/requests?t=users">
+            <RequestsIcon />
+            <span>Requests</span>
           </NavLink>
         </li>
 

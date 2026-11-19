@@ -200,17 +200,38 @@ function Discover() {
                       <p>{dt.username}</p>
                     </div>
 
-                    {dt.has_sent_request ? (
-                      <button
-                        className="cancel"
-                        onClick={() => handleCancelRequest(dt.id, dt.type)}
-                      >
-                        Cancel request
-                      </button>
+                    {dt.is_in_chat ? (
+                      <button className="get_in_chat">Get in chat</button>
                     ) : (
-                      <button onClick={() => handleSendRequest(dt.id, dt.type)}>
-                        Send request
-                      </button>
+                      <>
+                        {dt.is_receiving_request ? (
+                          <button className="accept_request">
+                            Accept request
+                          </button>
+                        ) : (
+                          <>
+                            {dt.has_sent_request ? (
+                              <button
+                                className="cancel"
+                                onClick={() =>
+                                  handleCancelRequest(dt.id, dt.type)
+                                }
+                              >
+                                Cancel request
+                              </button>
+                            ) : (
+                              <button
+                                className="send"
+                                onClick={() =>
+                                  handleSendRequest(dt.id, dt.type)
+                                }
+                              >
+                                Send request
+                              </button>
+                            )}
+                          </>
+                        )}
+                      </>
                     )}
                   </article>
                 )}

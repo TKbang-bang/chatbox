@@ -72,6 +72,12 @@ export const getDiscoverDataService = async ({
         WHERE sender_user_id = $1
       ),
 
+      requests_sent_to_me  AS (
+        SELECT sender_user_id
+        FROM users_requests
+        WHERE to_user_id = $1
+      ),
+
       my_groups_requests AS (
         SELECT to_group_id
         FROM groups_requests
@@ -147,6 +153,12 @@ export const getDiscoverDataService = async ({
             FROM my_users_requests mur
             WHERE mur.to_user_id = du.id
           ) AS has_sent_request,
+          
+          EXISTS (
+            SELECT 1
+            FROM requests_sent_to_me mur
+            WHERE mur.sender_user_id = du.id
+          ) AS is_receiving_request,
 
           EXISTS (
             SELECT 1
@@ -181,6 +193,8 @@ export const getDiscoverDataService = async ({
             FROM my_groups_requests mgr
             WHERE mgr.to_group_id = dgs.id
           ) AS has_sent_request,
+
+          false AS is_receiving_request,
 
           false AS has_blocked
 
@@ -230,6 +244,7 @@ export const getDiscoverDataService = async ({
         type: val.type,
         is_in_chat: val.is_in_chat,
         has_sent_request: val.has_sent_request,
+        is_receiving_request: val.is_receiving_request,
         has_blocked: val.has_blocked,
       };
     }

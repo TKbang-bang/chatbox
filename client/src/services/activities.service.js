@@ -27,3 +27,41 @@ export const cancelRequestService_ = async (id, type) => {
     };
   }
 };
+
+export const getRequestsService_ = async (type, page, limit) => {
+  try {
+    const response = await api.get(
+      `/activities/requests?t=${type}&page=${page}&limit=${limit}`,
+    );
+    if (response.status != 200)
+      throw new Error(error.response?.data?.error?.message);
+
+    return {
+      success: true,
+      data: response.data.data,
+      pagination: response.data.pagination,
+    };
+  } catch (error) {
+    return {
+      success: false,
+      message: error.response?.data?.error?.message || "Unexpected Error",
+    };
+  }
+};
+
+export const diclineRequest_ = async (id, type) => {
+  try {
+    const response = await api.post("/activities/requests/decline", {
+      id,
+      type,
+    });
+    if (response.status != 204) throw new Error(response.data?.error?.message);
+
+    return { success: true };
+  } catch (error) {
+    return {
+      success: false,
+      message: error.response?.data?.error?.message || "Unexpected Error",
+    };
+  }
+};

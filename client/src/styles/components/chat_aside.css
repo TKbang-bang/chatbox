@@ -2,7 +2,7 @@
   height: 100svh;
   max-height: 100svh;
   width: 25rem;
-  border: 1px solid var(--bd);
+  border-inline: 1px solid var(--bd);
 
   .chat_aside_header {
     background-color: #fff;

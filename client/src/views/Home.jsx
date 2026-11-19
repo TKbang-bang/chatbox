@@ -7,6 +7,7 @@ import ChatContainer from "./ChatContainer";
 import NavigationNav from "../components/Navigation";
 import Discover from "./Discover";
 import Profile from "./Profile";
+import Requests from "./Requests";
 
 function Home() {
   const sVerify = async () => {
@@ -32,6 +33,7 @@ function Home() {
 
         <Routes>
           <Route path="/chats/*" element={<ChatContainer />} />
+          <Route path="/requests" element={<Requests />} />
           <Route path="/discover" element={<Discover />} />
           <Route path="/profile" element={<Profile />} />
         </Routes>
