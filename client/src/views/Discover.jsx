@@ -197,7 +197,7 @@ function Discover() {
                         </span>
                       </h2>
 
-                      <p>{dt.username}</p>
+                      <p className="username">{dt.username}</p>
                     </div>
 
                     {dt.is_in_chat ? (
