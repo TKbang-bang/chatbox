@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import "../styles/components/chat_aside.css";
 
 import {
@@ -11,10 +11,14 @@ import {
 
 import noUser from "../assets/no_user.png";
 import { Link } from "react-router-dom";
+import { getChatsService_ } from "../services/chats.service";
+import { toast } from "sonner";
 
 function ChatAside() {
   const [value, setValue] = useState("");
   const [hasSearched, setHasSearched] = useState(false);
+
+  const [data, setData] = useState([]);
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -27,6 +31,18 @@ function ChatAside() {
   const closeSearch = () => {
     setHasSearched(false);
   };
+
+  useEffect(() => {
+    const getChats = async () => {
+      const res = await getChatsService_();
+      if (!res.success) return toast.error(res.message);
+
+      console.log({ data: res.data });
+      setData(res.data);
+    };
+
+    getChats();
+  }, []);
 
   return (
     <aside className="chat_aside">
@@ -131,6 +147,25 @@ function ChatAside() {
             </div>
           </div>
         </div>
+      </div>
+
+      <div className="chats_found">
+        {data?.length > 0 ? (
+          <>
+            {data?.map((dt) => (
+              <>
+                {dt.type == "user" && (
+                  <article key={data.chat_id}>
+                    <h1>{dt.type}</h1>
+                    <h2>{dt.user.firstname}</h2>
+                  </article>
+                )}
+              </>
+            ))}
+          </>
+        ) : (
+          <h1>No Chats</h1>
+        )}
       </div>
     </aside>
   );
