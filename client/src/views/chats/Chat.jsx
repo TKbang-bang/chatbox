@@ -12,6 +12,7 @@ import noUser from "../../assets/no_user.png";
 import { SocketContext } from "../../contexts/socket.context";
 import { getUserInChatService_ } from "../../services/chats.service";
 import { toast } from "sonner";
+import ShowImage from "../../components/ShowImage";
 
 function Chat() {
   const { chatId } = useParams();
@@ -20,7 +21,7 @@ function Chat() {
   const [messages, setMessages] = useState([]);
   const [chat, setChat] = useState([]);
   const [user, setUser] = useState({});
-
+  const [selectedImage, setSelectedImage] = useState(null);
   const socket = useContext(SocketContext);
   const scrollerRef = useRef(null);
 
@@ -147,6 +148,18 @@ function Chat() {
                     <h3>{msg?.sender_username}</h3>
                     <p className="content">{msg?.content}</p>
                     <p className="date">{msg?.date}</p>
+                    {msg.media_type && (
+                      <>
+                        {msg.media_type == "image" && (
+                          <img
+                            className="img"
+                            onClick={() => setSelectedImage(msg.media_url)}
+                            src={`${import.meta.env.VITE_SERVER_URL}/uploads/images/${msg.media_url}`}
+                            alt=""
+                          />
+                        )}
+                      </>
+                    )}
                   </div>
                 </article>
               );
@@ -168,6 +181,7 @@ function Chat() {
                         {msg.media_type == "image" && (
                           <img
                             className="img"
+                            onClick={() => setSelectedImage(msg.media_url)}
                             src={`${import.meta.env.VITE_SERVER_URL}/uploads/images/${msg.media_url}`}
                             alt=""
                           />
@@ -182,6 +196,9 @@ function Chat() {
         )}
 
         <div ref={scrollerRef} className="scroller"></div>
+        {selectedImage && (
+          <ShowImage url={selectedImage} close={() => setSelectedImage(null)} />
+        )}
       </div>
 
       <div className="form_container">

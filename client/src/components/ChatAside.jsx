@@ -157,6 +157,7 @@ function ChatAside() {
                   <NavLink
                     to={`/chats/${dt.chat_id}`}
                     className={"chat_article"}
+                    key={dt.chat_id}
                   >
                     <img
                       src={
