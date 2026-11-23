@@ -1,8 +1,12 @@
 import { Router } from "express";
-import { getChatsController } from "./chats.controller.js";
+import {
+  getChatsController,
+  getUserInChatController,
+} from "./chats.controller.js";
 
 const chatsRoutes = Router();
 
 chatsRoutes.get("/", getChatsController);
+chatsRoutes.get("/:chatId", getUserInChatController);
 
 export default chatsRoutes;

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import "../styles/components/chat_aside.css";
+import { Link, NavLink } from "react-router-dom";
 
 import {
   CloseIcon,
@@ -10,7 +11,6 @@ import {
 } from "../svg/icons";
 
 import noUser from "../assets/no_user.png";
-import { Link } from "react-router-dom";
 import { getChatsService_ } from "../services/chats.service";
 import { toast } from "sonner";
 
@@ -37,7 +37,6 @@ function ChatAside() {
       const res = await getChatsService_();
       if (!res.success) return toast.error(res.message);
 
-      console.log({ data: res.data });
       setData(res.data);
     };
 
@@ -155,10 +154,33 @@ function ChatAside() {
             {data?.map((dt) => (
               <>
                 {dt.type == "user" && (
-                  <article key={data.chat_id}>
-                    <h1>{dt.type}</h1>
-                    <h2>{dt.user.firstname}</h2>
-                  </article>
+                  <NavLink
+                    to={`/chats/${dt.chat_id}`}
+                    className={"chat_article"}
+                  >
+                    <img
+                      src={
+                        dt.user.avatar
+                          ? `${import.meta.env.VITE_SERVER_URL}/profles/${dt.avatar}`
+                          : noUser
+                      }
+                      alt={dt.user.username}
+                    />
+
+                    <div className="info">
+                      <h2 className="name">
+                        {dt.user.firstname} {dt.user.lastname}
+                      </h2>
+
+                      <p className="last_message">
+                        {dt.last_message.is_me && (
+                          <span className="you">You: </span>
+                        )}
+                        <span>{dt.last_message.content}</span>
+                      </p>
+                    </div>
+                    <p className="time">{dt.last_message.date}</p>
+                  </NavLink>
                 )}
               </>
             ))}

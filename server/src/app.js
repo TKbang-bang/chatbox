@@ -1,9 +1,13 @@
 import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
+import path from "path";
+import { fileURLToPath } from "url";
 
 import router from "./router.js";
 import errorHandler from "./middlewares/error.middleware.js";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 // creating express application
 const app = express();
@@ -19,6 +23,7 @@ app.use(
   }),
 );
 app.use(cookieParser());
+app.use(express.static(path.join(__dirname, "../public")));
 
 // routes
 app.use(router);

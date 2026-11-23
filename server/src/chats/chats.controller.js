@@ -1,4 +1,7 @@
-import { getChatsService } from "./chats.service.js";
+import {
+  getChatsService,
+  getUserChatMessagesService,
+} from "./chats.service.js";
 
 export const getChatsController = async (req, res, next) => {
   try {
@@ -9,6 +12,19 @@ export const getChatsController = async (req, res, next) => {
     res.status(200).json(result);
   } catch (error) {
     console.log(error);
+    next(error);
+  }
+};
+
+export const getUserInChatController = async (req, res, next) => {
+  try {
+    const { chatId } = req.params;
+    const { userID } = req;
+
+    const chat = await getUserChatMessagesService(userID, chatId);
+
+    res.status(200).json(chat);
+  } catch (error) {
     next(error);
   }
 };

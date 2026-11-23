@@ -9,7 +9,28 @@
 @media (max-width: 1024px) {
   .chat_container {
     section {
-      display: none;
+      position: fixed;
+      right: -100vw;
+      width: 100vw;
+      height: 100svh;
+      top: 0;
+      z-index: 100;
+
+      &.active {
+        right: 0;
+        background: var(--bg);
+        animation: chat_appear 0.1s ease-in-out;
+      }
     }
+  }
+}
+
+@keyframes chat_appear {
+  from {
+    right: -100vw;
+  }
+
+  to {
+    right: 0;
   }
 }

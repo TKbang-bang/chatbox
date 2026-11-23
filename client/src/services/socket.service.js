@@ -37,6 +37,8 @@ const socketService = async () => {
       }
     });
 
+    socket.on("server_error", (error) => toast.error(error.message));
+
     return socket;
   } catch (error) {
     if (error.message.startsWith("User unauthorized")) {

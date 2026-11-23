@@ -2,6 +2,7 @@ import { Server } from "socket.io";
 
 import { ioAuth } from "./socket.auth.js";
 import { setUserOnline } from "./socket.service.js";
+import { clientMessageController } from "./socket.controller.js";
 
 const ioConnection = (server) => {
   const io = new Server(server, {
@@ -19,6 +20,10 @@ const ioConnection = (server) => {
 
   io.on("connection", (socket) => {
     setUserOnline(socket, onlineUsers);
+
+    socket.on("client_message", (data) =>
+      clientMessageController(io, socket, onlineUsers, data),
+    );
   });
 };
 

@@ -1,4 +1,6 @@
 import pool from "../database/pool.js";
+import myDate from "../utils/date.util.js";
+import ServerError from "../middlewares/server.error.js";
 
 export const getChatsService = async (userID) => {
   const { rows } = await pool.query(
@@ -63,9 +65,9 @@ export const getChatsService = async (userID) => {
         )
       )
 
-      SELECT * FROM users_in_chat      
+      SELECT DISTINCT ON (chat_id) * FROM users_in_chat      
       UNION ALL      
-      SELECT * FROM groups_in_chat
+      SELECT DISTINCT ON (chat_id) * FROM groups_in_chat
       ORDER BY created_at DESC
 
     `,
@@ -91,6 +93,7 @@ export const getChatsService = async (userID) => {
           media_type: data.media_type,
           content: data.content,
           created_at: data.created_at,
+          date: myDate(data.created_at),
           sender_id: data.sender_id,
           is_me: data.sender_id == userID,
         },
@@ -110,6 +113,7 @@ export const getChatsService = async (userID) => {
           media_type: data.media_type,
           content: data.content,
           created_at: data.created_at,
+          date: myDate(data.created_at),
           sender_id: data.sender_id,
           is_me: data.sender_id == userID,
         },
@@ -118,4 +122,84 @@ export const getChatsService = async (userID) => {
   });
 
   return sanitizedData;
+};
+
+export const getUserChatMessagesService = async (userID, chatId) => {
+  // getting chat
+  const { rows: chat } = await pool.query(
+    `
+        SELECT
+            id,
+            chat_type
+        FROM chats
+        WHERE id = $1
+        AND chat_type = 'users'
+        `,
+    [chatId],
+  );
+  if (!chat[0]) throw new ServerError("Chat not found", 404);
+
+  // getting user
+  const { rows: user } = await pool.query(
+    `
+    SELECT
+        u.id,
+        u.firstname,
+        u.lastname,
+        u.username,
+        u.avatar,
+        CASE
+          WHEN EXISTS (
+            SELECT 1
+            FROM blocked_users
+            WHERE blocker_user_id = $2
+            AND blocked_user_id = u.id
+        ) THEN true
+        ELSE false
+        END AS is_blocked,
+        CASE
+          WHEN EXISTS (
+            SELECT 1
+            FROM blocked_users
+            WHERE blocker_user_id = u.id
+            AND blocked_user_id = $2
+        ) THEN true
+        ELSE false
+        END AS has_blocked
+    FROM users u
+    JOIN chats_participants cpts ON cpts.user_id = u.id AND cpts.chat_id = $1
+    WHERE u.id != $2
+    `,
+    [chatId, userID],
+  );
+
+  // getting messages
+  const { rows: messages } = await pool.query(
+    `
+    SELECT
+        *
+    FROM messages
+    WHERE chat_id = $1
+    ORDER BY created_at ASC
+    `,
+    [chatId],
+  );
+
+  const sanitizedMessages = messages.map((message) => {
+    return {
+      id: message.id,
+      chat_id: message.chat_id,
+      message_type: message.message_type,
+      sender_id: message.sender_id,
+      content: message.content,
+      media_type: message.media_type,
+      media_url: message.media_url,
+      created_at: message.created_at,
+      date: myDate(message.created_at),
+      deleted_at: message.deleted_at,
+      is_me: message.sender_id == userID,
+    };
+  });
+
+  return { chat: chat[0], user: user[0], messages: sanitizedMessages };
 };
