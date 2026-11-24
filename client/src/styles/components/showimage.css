@@ -7,7 +7,6 @@
   justify-content: center;
   align-items: center;
   /* position: relative; */
-  background: var(--dark-blue);
   z-index: 104;
   position: fixed;
   inset: 0;
@@ -47,5 +46,22 @@
     width: 100%;
     height: 100%;
     object-fit: contain;
+  }
+}
+
+.glass {
+  background: rgba(2, 48, 71, 0.14);
+  -webkit-backdrop-filter: blur(5px) saturate(95%);
+  backdrop-filter: blur(5px) saturate(95%);
+  border-radius: 0;
+  color: #ffffff;
+}
+
+/* browsers without backdrop-filter get a more solid panel so text stays readable */
+@supports not (
+  (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+) {
+  .glass {
+    background: rgba(2, 48, 71, 0.85);
   }
 }

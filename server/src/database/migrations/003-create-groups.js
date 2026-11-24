@@ -3,6 +3,7 @@ export const up = async (client) => {
     CREATE TABLE groups (
       id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
       chat_id UUID NOT NULL,
+      admin_user_id UUID NOT NULL,
       name VARCHAR(50) NOT NULL,
       description TEXT,
       avatar TEXT,
@@ -12,7 +13,10 @@ export const up = async (client) => {
         UNIQUE(chat_id),
       CONSTRAINT groups_chat_fk
         FOREIGN KEY (chat_id)
-        REFERENCES chats(id)
+        REFERENCES chats(id),
+      CONSTRAINT admin_user_fk
+        FOREIGN KEY (admin_user_id)
+        REFERENCES users(id)
     );
   `);
 };

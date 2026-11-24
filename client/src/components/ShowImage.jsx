@@ -5,7 +5,7 @@ import { CloseIcon } from "../svg/icons";
 
 function ShowImage({ url, close }) {
   return (
-    <div className="show_image">
+    <div className="show_image glass">
       <button className="close_image" onClick={() => close()}>
         <CloseIcon />
       </button>
