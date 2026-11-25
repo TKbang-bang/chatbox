@@ -8,10 +8,12 @@ export const up = async (client) => {
 
       CONSTRAINT sender_user_fk
         FOREIGN KEY (sender_user_id)
-        REFERENCES users(id),
+        REFERENCES users(id)
+        ON DELETE CASCADE,
       CONSTRAINT to_group_fk
         FOREIGN KEY (to_group_id)
-        REFERENCES groups(id),
+        REFERENCES groups(id)
+        ON DELETE CASCADE,
       CONSTRAINT unique_group_request
         UNIQUE(sender_user_id, to_group_id)
     );

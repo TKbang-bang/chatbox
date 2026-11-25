@@ -5,6 +5,7 @@
   border-inline: 1px solid var(--bd);
   overflow-y: auto;
   padding-bottom: 3rem;
+  position: relative;
 
   .chat_aside_header {
     background-color: #fff;
@@ -164,6 +165,33 @@
           opacity: 1;
           margin-top: 0.5rem;
         }
+      }
+    }
+
+    .gc {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background-color: var(--bd);
+      color: var(--dark-blue);
+      fill: var(--dark-blue);
+      padding: 0.2rem 0.4rem;
+      text-decoration: none;
+      gap: 0.3rem;
+      border-radius: 0.5rem;
+
+      /* &:hover {
+        background-color: var(--pale-text);
+      } */
+
+      svg {
+        font: inherit;
+        width: 1.2rem;
+        height: 1.2rem;
+      }
+
+      span {
+        font-size: 0.9rem;
       }
     }
   }

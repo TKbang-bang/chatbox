@@ -32,7 +32,7 @@ function Home() {
         <NavigationNav />
 
         <Routes>
-          <Route path="/chats/*" element={<ChatContainer />} />
+          <Route path="*" element={<ChatContainer />} />
           <Route path="/requests" element={<Requests />} />
           <Route path="/discover" element={<Discover />} />
           <Route path="/profile" element={<Profile />} />

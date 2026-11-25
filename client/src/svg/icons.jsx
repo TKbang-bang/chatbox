@@ -253,3 +253,31 @@ export const ImageIcon = () => {
     </svg>
   );
 };
+
+export const PlusIcon = () => {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      height="24px"
+      width="24px"
+      fill="#1f1f1f"
+    >
+      <path d="M11,13H5V11h6V5h2v6h6v2H13v6H11V13Z" />
+    </svg>
+  );
+};
+
+export const SwapArrowsIcon = () => {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      height="24px"
+      width="24px"
+      fill="#1f1f1f"
+    >
+      <path d="M7,20L2,15l5-5l1.4,1.42L5.83,14H13v2H5.83L8.4,18.58L7,20Zm10-6l-1.4-1.43L18.18,10H11V8h7.18L15.6,5.43L17,4l5,5l-5,5Z" />
+    </svg>
+  );
+};

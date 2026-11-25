@@ -13,10 +13,12 @@ export const up = async (client) => {
 
       CONSTRAINT message_chat_fk
         FOREIGN KEY (chat_id)
-        REFERENCES chats(id),
+        REFERENCES chats(id)
+        ON DELETE CASCADE,
       CONSTRAINT message_sender_fk
         FOREIGN KEY (sender_id)
-        REFERENCES users(id),
+        REFERENCES users(id)
+        ON DELETE CASCADE,
       CONSTRAINT messages_type_check
         CHECK (message_type IN ('user', 'system')),
       CONSTRAINT messages_media_type_check

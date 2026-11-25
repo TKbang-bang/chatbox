@@ -13,7 +13,7 @@ export const getChatsService = async (userID) => {
           ON c.id = cpts.chat_id AND cpts.user_id = $1
       ),
       users_in_chat AS (
-        SELECT DISTINCT ON (m.id)
+        SELECT DISTINCT ON (m.id, created_at)
           u.id,
           cpts.chat_id,
           'user' AS type,
@@ -37,9 +37,10 @@ export const getChatsService = async (userID) => {
           SELECT mc.id FROM my_chats mc
           WHERE mc.chat_type = 'users'
         ) AND u.id != $1
+        ORDER BY m.created_at DESC, m.id DESC
       ),
       groups_in_chat AS (
-        SELECT DISTINCT ON (m.id)
+        SELECT DISTINCT ON (m.id, created_at)
           g.id,
           cpts.chat_id,
           'group' AS type,
@@ -63,9 +64,10 @@ export const getChatsService = async (userID) => {
           SELECT mc.id FROM my_chats mc
           WHERE mc.chat_type = 'group'
         )
+        ORDER BY m.created_at DESC, m.id DESC
       )
 
-      SELECT DISTINCT ON (chat_id) * FROM users_in_chat      
+      SELECT DISTINCT ON (chat_id) * FROM users_in_chat  
       UNION ALL      
       SELECT DISTINCT ON (chat_id) * FROM groups_in_chat
       ORDER BY created_at DESC

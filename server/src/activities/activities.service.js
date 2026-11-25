@@ -138,3 +138,55 @@ export const requestAcceptService = async (userID, type, id) => {
     }
   }
 };
+
+export const createGroupService = async (
+  userID,
+  name,
+  description,
+  filename,
+) => {
+  const client = await pool.connect();
+
+  try {
+    await client.query("BEGIN");
+
+    // creating chat
+    const { rows: chat } = await client.query(
+      `
+        INSERT INTO chats (chat_type) VALUES ('group') RETURNING *
+      `,
+    );
+
+    // creating group
+    await client.query(
+      `INSERT INTO groups (
+        chat_id,
+        admin_user_id,
+        name,
+        description,
+        avatar
+      ) VALUES ($1, $2, $3, $4, $5)`,
+      [chat[0].id, userID, name, description, filename],
+    );
+
+    // adding user into chat participants
+    await client.query(
+      `INSERT INTO chats_participants (chat_id, user_id) VALUES ($1, $2)`,
+      [chat[0].id, userID],
+    );
+
+    // first message (system message)
+    await client.query(
+      `INSERT INTO messages (chat_id, message_type, content) VALUES ($1, 'system', 'Group created')`,
+      [chat[0].id],
+    );
+
+    await client.query("COMMIT");
+  } catch (error) {
+    await client.query("ROLLBACK");
+
+    throw new Error(error.message || "Internal server error");
+  } finally {
+    client.release();
+  }
+};

@@ -8,10 +8,12 @@ export const up = async (client) => {
 
       CONSTRAINT blocker_user_fk
         FOREIGN KEY (blocker_user_id)
-        REFERENCES users(id),
+        REFERENCES users(id)
+        ON DELETE CASCADE,
       CONSTRAINT blocked_user_fk
         FOREIGN KEY (blocked_user_id)
         REFERENCES users(id)
+        ON DELETE CASCADE
     );
   `);
 };

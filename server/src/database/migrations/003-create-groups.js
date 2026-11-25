@@ -13,10 +13,12 @@ export const up = async (client) => {
         UNIQUE(chat_id),
       CONSTRAINT groups_chat_fk
         FOREIGN KEY (chat_id)
-        REFERENCES chats(id),
+        REFERENCES chats(id)
+        ON DELETE CASCADE,
       CONSTRAINT admin_user_fk
         FOREIGN KEY (admin_user_id)
         REFERENCES users(id)
+        ON DELETE CASCADE
     );
   `);
 };

@@ -6,6 +6,7 @@ import {
   CloseIcon,
   GetInChatIcon,
   GroupIcon,
+  PlusIcon,
   SearhIcon,
   UserIcon,
 } from "../svg/icons";
@@ -36,6 +37,8 @@ function ChatAside() {
     const getChats = async () => {
       const res = await getChatsService_();
       if (!res.success) return toast.error(res.message);
+
+      console.log({ da: res.data });
 
       setData(res.data);
     };
@@ -146,6 +149,11 @@ function ChatAside() {
             </div>
           </div>
         </div>
+
+        <NavLink to={"/newgroup"} className={"gc"}>
+          <PlusIcon />
+          <span>Create new group</span>
+        </NavLink>
       </div>
 
       <div className="chats_found">
@@ -162,7 +170,7 @@ function ChatAside() {
                     <img
                       src={
                         dt.user.avatar
-                          ? `${import.meta.env.VITE_SERVER_URL}/profles/${dt.avatar}`
+                          ? `${import.meta.env.VITE_SERVER_URL}/uploads/images/${dt.avatar}`
                           : noUser
                       }
                       alt={dt.user.username}
@@ -183,6 +191,35 @@ function ChatAside() {
                     <p className="time">{dt.last_message.date}</p>
                   </NavLink>
                 )}
+
+                {dt.type == "group" && (
+                  <NavLink
+                    to={`/chats/${dt.chat_id}`}
+                    className={"chat_article"}
+                    key={dt.chat_id}
+                  >
+                    <img
+                      src={
+                        dt.group.avatar
+                          ? `${import.meta.env.VITE_SERVER_URL}/uploads/images/${dt.group.avatar}`
+                          : noUser
+                      }
+                      alt={dt.group.name}
+                    />
+
+                    <div className="info">
+                      <h2 className="name">{dt.group.name}</h2>
+
+                      <p className="last_message">
+                        {dt.last_message.is_me && (
+                          <span className="you">You: </span>
+                        )}
+                        <span>{dt.last_message.content}</span>
+                      </p>
+                    </div>
+                    <p className="time">{dt.last_message.date}</p>
+                  </NavLink>
+                )}
               </>
             ))}
           </>
@@ -190,6 +227,10 @@ function ChatAside() {
           <h1>No Chats</h1>
         )}
       </div>
+
+      {/* <button className="gc">
+        <PlusIcon />
+      </button> */}
     </aside>
   );
 }

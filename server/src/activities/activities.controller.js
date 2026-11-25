@@ -1,10 +1,17 @@
+import { unlink } from "fs/promises";
+import path from "path";
+import { fileURLToPath } from "url";
+
 import {
+  createGroupService,
   deleteRequestService,
   getRequestsService,
   requestAcceptService,
   requestsDeclineService,
   sendRequestService,
 } from "./activities.service.js";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 export const sendRequestConroller = async (req, res, next) => {
   try {
@@ -69,6 +76,22 @@ export const requestAcceptController = async (req, res, next) => {
 
     res.status(201).json({ message: "Chat created" });
   } catch (error) {
+    next(error);
+  }
+};
+
+export const createGroupController = async (req, res, next) => {
+  try {
+    const { name, description } = req.body;
+    const { userID } = req;
+    const { filename } = req.file;
+
+    await createGroupService(userID, name, description, filename);
+
+    res.status(204).end();
+  } catch (error) {
+    req.file && (await unlink(req.file.path));
+
     next(error);
   }
 };

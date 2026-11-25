@@ -10,11 +10,13 @@ export const up = async (client) => {
 
       CONSTRAINT participants_chat_fk
         FOREIGN KEY (chat_id)
-        REFERENCES chats(id),
+        REFERENCES chats(id)
+        ON DELETE CASCADE,
 
       CONSTRAINT participants_user_fk
         FOREIGN KEY (user_id)
         REFERENCES users(id)
+        ON DELETE CASCADE
     );
 
     CREATE INDEX chats_participants_user_idx

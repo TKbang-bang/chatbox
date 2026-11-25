@@ -82,3 +82,22 @@ export const acceptRequestService_ = async (id, type) => {
     };
   }
 };
+
+export const createGroupService_ = async (name, description, file) => {
+  try {
+    const formData = new FormData();
+    formData.append("group_profille", file);
+    formData.append("name", name);
+    formData.append("description", description);
+
+    const response = await api.post("/activities/create/group", formData);
+    if (response.status != 204) throw new Error(response.data?.error?.message);
+
+    return { success: true };
+  } catch (error) {
+    return {
+      success: false,
+      message: error.response?.data?.error?.message || "Unexpected Error",
+    };
+  }
+};
