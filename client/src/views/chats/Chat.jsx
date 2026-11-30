@@ -110,7 +110,7 @@ function Chat() {
           <ArrowLeft />
         </NavLink>
 
-        {user.id && (
+        {user?.id && (
           <>
             <div className="info">
               <img
@@ -135,7 +135,7 @@ function Chat() {
             </ul>
           </>
         )}
-        {group.id && (
+        {group?.id && (
           <>
             <div className="info">
               <img
@@ -176,7 +176,7 @@ function Chat() {
                           src={
                             msg?.avatar
                               ? `${import.meta.env.VITE_SERVER_URL}/uploads/profiles/${msg?.avatar}`
-                              : "/no-user.png"
+                              : noUser
                           }
                           alt={msg?.username}
                         />

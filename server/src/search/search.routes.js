@@ -1,5 +1,8 @@
 import { Router } from "express";
-import { getDiscoverDataController } from "./search.controller.js";
+import {
+  getChatSearchCotroller,
+  getDiscoverDataController,
+} from "./search.controller.js";
 import { getDiscoverDataMiddleware } from "./search.middleware.js";
 
 const searchRoutes = Router();
@@ -9,5 +12,7 @@ searchRoutes.get(
   getDiscoverDataMiddleware,
   getDiscoverDataController,
 );
+
+searchRoutes.get("/chat/:word", getChatSearchCotroller);
 
 export default searchRoutes;

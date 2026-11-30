@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import "../styles/components/chat_aside.css";
 import { Link, NavLink } from "react-router-dom";
 
@@ -14,10 +14,13 @@ import {
 import noUser from "../assets/no_user.png";
 import { getChatsService_ } from "../services/chats.service";
 import { toast } from "sonner";
+import { SocketContext } from "../contexts/socket.context";
 
 function ChatAside() {
   const [value, setValue] = useState("");
   const [hasSearched, setHasSearched] = useState(false);
+
+  const socket = useContext(SocketContext);
 
   const [data, setData] = useState([]);
 
@@ -34,11 +37,46 @@ function ChatAside() {
   };
 
   useEffect(() => {
+    if (!socket) return;
+
+    const handleServerMessage = (msg) => {
+      setData((prev) => {
+        const chatIndex = prev.findIndex((dt) => dt.chat_id === msg.chat_id);
+
+        if (chatIndex === -1) return prev;
+
+        const updatedChat = {
+          ...prev[chatIndex],
+          last_message: {
+            id: msg.id,
+            message_type: msg.message_type,
+            media_type: msg.media_type,
+            content: msg.content,
+            created_at: msg.created_at,
+            date: msg.date,
+            sender_id: msg.sender_id,
+            is_me: msg.is_me,
+          },
+        };
+
+        return [
+          updatedChat,
+          ...prev.filter((dt) => dt.chat_id !== msg.chat_id),
+        ];
+      });
+    };
+
+    socket.on("server_message", handleServerMessage);
+
+    return () => {
+      socket.off("server_message", handleServerMessage);
+    };
+  }, [socket]);
+
+  useEffect(() => {
     const getChats = async () => {
       const res = await getChatsService_();
       if (!res.success) return toast.error(res.message);
-
-      console.log({ da: res.data });
 
       setData(res.data);
     };
@@ -51,7 +89,7 @@ function ChatAside() {
       <div className="chat_aside_header">
         <h1 className="header first">Chats</h1>
 
-        <div className="forum_search">
+        {/* <div className="forum_search">
           <form onSubmit={handleSubmit}>
             <input
               type="text"
@@ -148,7 +186,7 @@ function ChatAside() {
               </article>
             </div>
           </div>
-        </div>
+        </div> */}
 
         <NavLink to={"/newgroup"} className={"gc"}>
           <PlusIcon />
@@ -213,6 +251,11 @@ function ChatAside() {
                       <p className="last_message">
                         {dt.last_message.is_me && (
                           <span className="you">You: </span>
+                        )}
+                        {!dt.last_message.is_me && (
+                          <span className="you">
+                            {dt.last_message.username}:{" "}
+                          </span>
                         )}
                         <span>{dt.last_message.content}</span>
                       </p>

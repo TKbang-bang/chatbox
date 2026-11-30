@@ -278,3 +278,7 @@ export const getDiscoverDataService = async ({
     },
   };
 };
+
+export const getChatSearchService = async (userID, word) => {
+  const { rows } = await pool.query(``);
+};

@@ -19,3 +19,14 @@ export const getDiscoverDataController = async (req, res, next) => {
     next(error);
   }
 };
+
+export const getChatSearchCotroller = async (req, res, next) => {
+  try {
+    const { word } = req.params;
+    const { userID } = req;
+
+    res.status(200).json({ message: "server" });
+  } catch (error) {
+    next(error);
+  }
+};

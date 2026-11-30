@@ -6,14 +6,14 @@ export const getChatsService = async (userID) => {
   const { rows } = await pool.query(
     `
       WITH my_chats AS (
-        SELECT
-          c.*
-        FROM chats c
-        JOIN chats_participants cpts
-          ON c.id = cpts.chat_id AND cpts.user_id = $1
+      SELECT c.*
+      FROM chats c
+      JOIN chats_participants cpts
+        ON c.id = cpts.chat_id
+      WHERE cpts.user_id = $1
       ),
       users_in_chat AS (
-        SELECT DISTINCT ON (m.id, created_at)
+        SELECT DISTINCT ON (cpts.chat_id)
           u.id,
           cpts.chat_id,
           'user' AS type,
@@ -28,19 +28,22 @@ export const getChatsService = async (userID) => {
           m.content,
           m.created_at,
           m.sender_id
-        FROM users u
+        FROM my_chats mc
         JOIN chats_participants cpts
+          ON mc.id = cpts.chat_id
+        JOIN users u
           ON u.id = cpts.user_id
         LEFT JOIN messages m
-          ON cpts.chat_id = m.chat_id
-        WHERE cpts.chat_id IN (
-          SELECT mc.id FROM my_chats mc
-          WHERE mc.chat_type = 'users'
-        ) AND u.id != $1
-        ORDER BY m.created_at DESC, m.id DESC
+          ON mc.id = m.chat_id
+        WHERE mc.chat_type = 'users'
+          AND u.id != $1
+        ORDER BY
+            cpts.chat_id,
+            m.created_at DESC NULLS LAST,
+            m.id DESC
       ),
       groups_in_chat AS (
-        SELECT DISTINCT ON (m.id, created_at)
+        SELECT DISTINCT ON (cpts.chat_id)
           g.id,
           cpts.chat_id,
           'group' AS type,
@@ -55,25 +58,26 @@ export const getChatsService = async (userID) => {
           m.content,
           m.created_at,
           m.sender_id
-        FROM groups g
+        FROM my_chats mc
+        JOIN groups g
+          ON g.chat_id = mc.id
         JOIN chats_participants cpts
-          ON g.chat_id = cpts.chat_id
+          ON mc.id = cpts.chat_id
         LEFT JOIN messages m
-          ON cpts.chat_id = m.chat_id
+          ON mc.id = m.chat_id
         LEFT JOIN users u
           ON m.sender_id = u.id
-        WHERE cpts.chat_id IN (
-          SELECT mc.id FROM my_chats mc
-          WHERE mc.chat_type = 'group'
-        )
-        ORDER BY m.created_at DESC, m.id DESC
+        WHERE mc.chat_type = 'group'
+        ORDER BY
+            cpts.chat_id,
+            m.created_at DESC NULLS LAST,
+            m.id DESC
       )
 
-      SELECT DISTINCT ON (chat_id) * FROM users_in_chat  
-      UNION ALL      
-      SELECT DISTINCT ON (chat_id) * FROM groups_in_chat
-      ORDER BY created_at DESC
-
+    SELECT * FROM users_in_chat
+    UNION ALL
+    SELECT * FROM groups_in_chat
+    ORDER BY created_at DESC NULLS LAST;
     `,
     [userID],
   );
@@ -115,6 +119,7 @@ export const getChatsService = async (userID) => {
           id: data.message_id,
           message_type: data.message_type,
           media_type: data.media_type,
+          username: data.username,
           content: data.content,
           created_at: data.created_at,
           date: myDate(data.created_at),
