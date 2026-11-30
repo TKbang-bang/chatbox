@@ -1,7 +1,9 @@
 import pool from "../database/pool.js";
 import {
   cancelGroupRequest,
+  declineGroupRequests,
   getGroupById,
+  getGroupsRequests,
   sendGroupRequest,
 } from "../helpers/groups.helper.js";
 import {
@@ -79,12 +81,55 @@ export const getRequestsService = async (userID, type, page, limit) => {
         hasPreviousPage: page > 1,
       },
     };
+  } else if (type == "groups") {
+    const { data, total } = await getGroupsRequests(userID, page, limit);
+
+    const sanitizedData = data.map((val) => {
+      return {
+        group_id: val.group_id,
+        name: val.name,
+        group_avatar: val.group_avatar,
+        user_id: val.user_id,
+        firstname: val.firstname,
+        lastname: val.lastname,
+        username: val.username,
+        user_avatar: val.user_avatar,
+        type: "group",
+      };
+    });
+
+    const totalPages = Math.ceil(total / limit);
+
+    return {
+      data: sanitizedData,
+      pagination: {
+        page,
+        limit,
+        total,
+        total_pages: totalPages,
+        hasNextPage: page < totalPages,
+        hasPreviousPage: page > 1,
+      },
+    };
   }
 };
 
 export const requestsDeclineService = async (userID, type, id) => {
   if (type == "user") {
     await declineUserRequests(userID, id);
+
+    return;
+  }
+};
+
+export const groupRequestsDeclineService = async (
+  userID,
+  senderId,
+  groupId,
+  type,
+) => {
+  if (type == "group") {
+    await declineGroupRequests(userID, groupId, senderId);
 
     return;
   }
@@ -136,6 +181,56 @@ export const requestAcceptService = async (userID, type, id) => {
     } finally {
       client.release();
     }
+  }
+};
+
+export const groupRequestAcceptService = async (userID, senderId, groupId) => {
+  // verify if user is admin
+  const { rows: group } = await pool.query(
+    `SELECT * FROM groups WHERE id = $2 AND admin_user_id = $1`,
+    [userID, groupId],
+  );
+  if (!group[0])
+    throw new ServerError("Group not found or user may not be admin", 409);
+
+  const client = await pool.connect();
+
+  try {
+    await client.query("BEGIN");
+
+    // adding user in group chat
+    await client.query(
+      `INSERT INTO chats_participants (chat_id, user_id) VALUES ($1, $2)`,
+      [group[0].chat_id, senderId],
+    );
+
+    // getting username
+    const { rows: user } = await client.query(
+      `SELECT username FROM users WHERE id = $1`,
+      [senderId],
+    );
+    // creating join message
+    await client.query(
+      `INSERT INTO messages (chat_id, message_type, content) VALUES ($1, 'system', $2)`,
+      [group[0].chat_id, `${user[0].username} has joined the chat`],
+    );
+
+    // deleting request
+    await client.query(
+      `
+      DELETE FROM groups_requests
+      WHERE sender_user_id = $1 AND to_group_id = $2
+    `,
+      [senderId, groupId],
+    );
+
+    await client.query("COMMIT");
+  } catch (error) {
+    await client.query("ROLLBACK");
+
+    throw new ServerError("Internal server error", 500);
+  } finally {
+    client.release();
   }
 };
 

@@ -6,6 +6,8 @@ import {
   createGroupService,
   deleteRequestService,
   getRequestsService,
+  groupRequestAcceptService,
+  groupRequestsDeclineService,
   requestAcceptService,
   requestsDeclineService,
   sendRequestService,
@@ -67,6 +69,19 @@ export const requestsDeclineController = async (req, res, next) => {
   }
 };
 
+export const groupRequestsDeclineController = async (req, res, next) => {
+  try {
+    const { group_id, user_id, type } = req.body;
+    const { userID } = req;
+
+    await groupRequestsDeclineService(userID, user_id, group_id, type);
+
+    res.status(204).end();
+  } catch (error) {
+    next(error);
+  }
+};
+
 export const requestAcceptController = async (req, res, next) => {
   try {
     const { id, type } = req.body;
@@ -75,6 +90,19 @@ export const requestAcceptController = async (req, res, next) => {
     await requestAcceptService(userID, type, id);
 
     res.status(201).json({ message: "Chat created" });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const groupRequestAcceptController = async (req, res, next) => {
+  try {
+    const { userId, groupId, type } = req.body;
+    const { userID } = req;
+
+    await groupRequestAcceptService(userID, userId, groupId);
+
+    res.status(204).end();
   } catch (error) {
     next(error);
   }

@@ -3,6 +3,8 @@ import {
   createGroupController,
   deleteRequestController,
   getRequestsController,
+  groupRequestAcceptController,
+  groupRequestsDeclineController,
   requestAcceptController,
   requestsDeclineController,
   sendRequestConroller,
@@ -14,8 +16,15 @@ const activitiesRoutes = Router();
 activitiesRoutes.post("/:type/request", sendRequestConroller);
 activitiesRoutes.delete("/:type/request/:id", deleteRequestController);
 activitiesRoutes.get("/requests", getRequestsController);
+// users
 activitiesRoutes.post("/requests/decline", requestsDeclineController);
 activitiesRoutes.post("/requests/accept", requestAcceptController);
+// groups
+activitiesRoutes.post(
+  "/requests/decline/group",
+  groupRequestsDeclineController,
+);
+activitiesRoutes.post("/requests/accept/group", groupRequestAcceptController);
 activitiesRoutes.post(
   "/create/group",
   upload.single("group_profille"),

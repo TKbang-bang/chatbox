@@ -21,3 +21,62 @@ export const cancelGroupRequest = async (userID, id) => {
     [userID, id],
   );
 };
+
+export const getGroupsRequests = async (userID, page, limit) => {
+  const { rows } = await pool.query(
+    `
+      WITH my_groups_requests AS (
+        SELECT
+          g.id AS group_id,
+          g.name,
+          g.avatar AS group_avatar,
+          u.id AS user_id,
+          u.firstname,
+          u.lastname,
+          u.username,
+          u.avatar AS user_avatar
+        FROM groups g
+        JOIN groups_requests gr
+          ON gr.to_group_id = g.id
+        JOIN users u
+          ON u.id = gr.sender_user_id
+        WHERE g.admin_user_id = $1
+        ORDER BY g.id DESC
+      ),
+      paginated_data AS (
+        SELECT * FROM my_groups_requests
+        LIMIT $2 OFFSET $3
+      )
+
+      SELECT
+        COALESCE(
+          (SELECT json_agg(pd) FROM paginated_data pd),
+          '[]'::JSON
+        ) AS data,
+
+        (
+          SELECT COUNT(*)::INTEGER
+          FROM my_groups_requests
+        ) AS total
+    `,
+    [userID, limit, (page - 1) * limit],
+  );
+
+  const { data, total } = rows[0];
+
+  return { data, total };
+};
+
+export const declineGroupRequests = async (userID, groupId, senderId) => {
+  await pool.query(
+    `
+    DELETE FROM groups_requests gr
+    WHERE (gr.sender_user_id = $2 AND gr.to_group_id = $3)
+      AND EXISTS (
+        SELECT 1 FROM groups g
+        WHERE g.id = gr.to_group_id AND g.admin_user_id = $1
+      )
+  `,
+    [userID, senderId, groupId],
+  );
+};

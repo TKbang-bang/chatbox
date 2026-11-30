@@ -185,7 +185,10 @@ function Discover() {
               <>
                 {dt.type == "user" && (
                   <article key={dt.id}>
-                    <img src={dt.avatar ?? noUser} alt={dt.username} />
+                    <img
+                      src={`${dt.avatar ? `${import.meta.env.VITE_SERVER_URL}/uploads/images/${dt.avatar}` : noUser}`}
+                      alt={dt.username}
+                    />
 
                     <div className="info">
                       <h2 className="name">
@@ -201,7 +204,14 @@ function Discover() {
                     </div>
 
                     {dt.is_in_chat ? (
-                      <button className="get_in_chat">Get in chat</button>
+                      <button
+                        className="get_in_chat"
+                        onClick={() =>
+                          (window.location = `/chats/${dt.chat_id}`)
+                        }
+                      >
+                        Get in chat
+                      </button>
                     ) : (
                       <>
                         {dt.is_receiving_request ? (
@@ -237,7 +247,14 @@ function Discover() {
                 )}
                 {dt.type == "group" && (
                   <article key={dt.id}>
-                    <img src={dt.avatar} alt={dt.name} />
+                    <img
+                      src={
+                        dt.avatar
+                          ? `${import.meta.env.VITE_SERVER_URL}/uploads/images/${dt.avatar}`
+                          : noUser
+                      }
+                      alt={dt.name}
+                    />
 
                     <div className="info">
                       <h2 className="name">
@@ -250,10 +267,33 @@ function Discover() {
                       <p>{dt.amount_of_members}</p>
                     </div>
 
-                    {dt.has_sent_request ? (
-                      <button className="cancel">Cancel request</button>
+                    {dt.is_in_chat ? (
+                      <button
+                        className="get_in_chat"
+                        onClick={() =>
+                          (window.location = `/chats/${dt.chat_id}`)
+                        }
+                      >
+                        Get in chat
+                      </button>
                     ) : (
-                      <button>Send request</button>
+                      <>
+                        {dt.has_sent_request ? (
+                          <button
+                            className="cancel"
+                            onClick={() => handleCancelRequest(dt.id, dt.type)}
+                          >
+                            Cancel request
+                          </button>
+                        ) : (
+                          <button
+                            className="send"
+                            onClick={() => handleSendRequest(dt.id, dt.type)}
+                          >
+                            Send request
+                          </button>
+                        )}
+                      </>
                     )}
                   </article>
                 )}

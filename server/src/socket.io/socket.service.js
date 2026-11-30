@@ -9,6 +9,7 @@ import {
   getChatParticipantIdHelper,
   haveIBlockedHelper,
 } from "./socket.helper.js";
+import { getUserById } from "../helpers/users.helper.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -21,7 +22,7 @@ export const setUserOnline = (socket, onlineUsers) => {
 };
 
 export const createMessageService = async (userID, data) => {
-  if (data.type == "user") {
+  if (data.type == "users") {
     const haveIBlocked = await haveIBlockedHelper(userID, data.chatId);
     if (haveIBlocked) throw new Error("You have blocked this user");
 
@@ -94,11 +95,16 @@ export const createMessageService = async (userID, data) => {
     }
   };
 
+  // getting user
+  const user = await getUserById(userID);
+
   const message = await insertMessage();
 
   return {
     id: message.id,
     chat_id: message.chat_id,
+    username: user.username,
+    avatar: user.avatar,
     message_type: message.message_type,
     sender_id: message.sender_id,
     content: message.content,

@@ -21,6 +21,7 @@ function Chat() {
   const [messages, setMessages] = useState([]);
   const [chat, setChat] = useState([]);
   const [user, setUser] = useState({});
+  const [group, setGroup] = useState({});
   const [selectedImage, setSelectedImage] = useState(null);
   const socket = useContext(SocketContext);
   const scrollerRef = useRef(null);
@@ -42,14 +43,14 @@ function Chat() {
 
     let data = {};
     file == null
-      ? (data = { hasFile: false, message, chatId, type: "user" })
+      ? (data = { hasFile: false, message, chatId, type: chat.chat_type })
       : (data = {
           hasFile: true,
           file,
           message,
           chatId,
           fileName: file.name,
-          type: "user",
+          type: chat.chat_type,
         });
 
     socket.emit("client_message", data);
@@ -79,7 +80,13 @@ function Chat() {
       const result = await getUserInChatService_(chatId);
       if (!result.success) return toast.error(result.message);
 
-      setUser(result.data.user);
+      if (result.data.user) {
+        setUser(result.data.user);
+        setGroup({});
+      } else {
+        setGroup(result.data.group);
+        setUser({});
+      }
       setChat(result.data.chat);
       setMessages(result.data.messages);
 
@@ -103,27 +110,54 @@ function Chat() {
           <ArrowLeft />
         </NavLink>
 
-        <div className="info">
-          <img
-            src={
-              user.avatar
-                ? `${import.meta.env.VITE_SERVER_URL}/uploads/images/${user.avatar}`
-                : noUser
-            }
-            alt="username"
-          />
-          <h2>
-            {user.firstname} {user.lastname}
-          </h2>
-        </div>
+        {user.id && (
+          <>
+            <div className="info">
+              <img
+                src={
+                  user.avatar
+                    ? `${import.meta.env.VITE_SERVER_URL}/uploads/images/${user.avatar}`
+                    : noUser
+                }
+                alt="username"
+              />
+              <h2>
+                {user.firstname} {user.lastname}
+              </h2>
+            </div>
 
-        <button popoverTarget="menu">
-          <MoreIcon />
-        </button>
+            <button popoverTarget="menu">
+              <MoreIcon />
+            </button>
 
-        <ul id="menu" popover="auto" className="menu">
-          <li>Block</li>
-        </ul>
+            <ul id="menu" popover="auto" className="menu">
+              <li>Block</li>
+            </ul>
+          </>
+        )}
+        {group.id && (
+          <>
+            <div className="info">
+              <img
+                src={
+                  group.avatar
+                    ? `${import.meta.env.VITE_SERVER_URL}/uploads/images/${group.avatar}`
+                    : noUser
+                }
+                alt={group.name}
+              />
+              <h2>{group.name}</h2>
+            </div>
+
+            <button popoverTarget="menu">
+              <MoreIcon />
+            </button>
+
+            <ul id="menu" popover="auto" className="menu">
+              <li>Out</li>
+            </ul>
+          </>
+        )}
       </div>
 
       <div className="messages_container">
@@ -135,17 +169,23 @@ function Chat() {
                   className={`message_container ${msg?.is_me && "me"} ${msg?.message_type == "system" && "system"}`}
                   key={msg.id}
                 >
-                  <img
-                    src={
-                      msg?.avatar
-                        ? `${import.meta.env.VITE_SERVER_URL}/uploads/profiles/${msg?.avatar}`
-                        : "/no-user.png"
-                    }
-                    alt={msg?.sender_username}
-                  />
+                  {msg.message_type != "system" && (
+                    <>
+                      {!msg.is_me && (
+                        <img
+                          src={
+                            msg?.avatar
+                              ? `${import.meta.env.VITE_SERVER_URL}/uploads/profiles/${msg?.avatar}`
+                              : "/no-user.png"
+                          }
+                          alt={msg?.username}
+                        />
+                      )}
+                    </>
+                  )}
 
                   <div className="message">
-                    <h3>{msg?.sender_username}</h3>
+                    {msg.message_type != "system" && <h3>{msg?.username}</h3>}
                     <p className="content">{msg?.content}</p>
                     <p className="date">{msg?.date}</p>
                     {msg.media_type && (

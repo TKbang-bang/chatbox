@@ -66,6 +66,24 @@ export const diclineRequest_ = async (id, type) => {
   }
 };
 
+export const diclineGroupRequest_ = async (group_id, user_id, requestType) => {
+  try {
+    const response = await api.post("/activities/requests/decline/group", {
+      group_id,
+      user_id,
+      type: requestType,
+    });
+    if (response.status != 204) throw new Error(response.data?.error?.message);
+
+    return { success: true };
+  } catch (error) {
+    return {
+      success: false,
+      message: error.response?.data?.error?.message || "Unexpected Error",
+    };
+  }
+};
+
 export const acceptRequestService_ = async (id, type) => {
   try {
     const response = await api.post("/activities/requests/accept", {
@@ -73,6 +91,24 @@ export const acceptRequestService_ = async (id, type) => {
       type,
     });
     if (response.status != 201) throw new Error(response.data?.error?.message);
+
+    return { success: true };
+  } catch (error) {
+    return {
+      success: false,
+      message: error.response?.data?.error?.message || "Unexpected Error",
+    };
+  }
+};
+
+export const acceptGroupRequestService_ = async (groupId, userId, type) => {
+  try {
+    const response = await api.post("/activities/requests/accept/group", {
+      groupId,
+      userId,
+      type,
+    });
+    if (response.status != 204) throw new Error(response.data?.error?.message);
 
     return { success: true };
   } catch (error) {

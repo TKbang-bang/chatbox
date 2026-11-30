@@ -46,7 +46,7 @@ export const getChatsService = async (userID) => {
           'group' AS type,
           NULL AS firstname,
           NULL AS lastname,
-          NULL AS username,
+          u.username,
           g.name,
           g.avatar,
           m.id AS message_id,
@@ -60,6 +60,8 @@ export const getChatsService = async (userID) => {
           ON g.chat_id = cpts.chat_id
         LEFT JOIN messages m
           ON cpts.chat_id = m.chat_id
+        LEFT JOIN users u
+          ON m.sender_id = u.id
         WHERE cpts.chat_id IN (
           SELECT mc.id FROM my_chats mc
           WHERE mc.chat_type = 'group'
@@ -135,15 +137,15 @@ export const getUserChatMessagesService = async (userID, chatId) => {
             chat_type
         FROM chats
         WHERE id = $1
-        AND chat_type = 'users'
         `,
     [chatId],
   );
   if (!chat[0]) throw new ServerError("Chat not found", 404);
 
-  // getting user
-  const { rows: user } = await pool.query(
-    `
+  if (chat[0].chat_type == "users") {
+    // getting user
+    const { rows: user } = await pool.query(
+      `
     SELECT
         u.id,
         u.firstname,
@@ -172,36 +174,94 @@ export const getUserChatMessagesService = async (userID, chatId) => {
     JOIN chats_participants cpts ON cpts.user_id = u.id AND cpts.chat_id = $1
     WHERE u.id != $2
     `,
-    [chatId, userID],
-  );
+      [chatId, userID],
+    );
 
-  // getting messages
-  const { rows: messages } = await pool.query(
-    `
+    // getting messages
+    const { rows: messages } = await pool.query(
+      `
     SELECT
-        *
-    FROM messages
+        m.*,
+        u.username,
+        u.avatar
+    FROM messages m
+    LEFT JOIN users u
+      ON m.sender_id = u.id
     WHERE chat_id = $1
     ORDER BY created_at ASC
     `,
-    [chatId],
-  );
+      [chatId],
+    );
 
-  const sanitizedMessages = messages.map((message) => {
-    return {
-      id: message.id,
-      chat_id: message.chat_id,
-      message_type: message.message_type,
-      sender_id: message.sender_id,
-      content: message.content,
-      media_type: message.media_type,
-      media_url: message.media_url,
-      created_at: message.created_at,
-      date: myDate(message.created_at),
-      deleted_at: message.deleted_at,
-      is_me: message.sender_id == userID,
-    };
-  });
+    const sanitizedMessages = messages.map((message) => {
+      return {
+        id: message.id,
+        chat_id: message.chat_id,
+        username: message.username,
+        avatar: message.avatar,
+        message_type: message.message_type,
+        sender_id: message.sender_id,
+        content: message.content,
+        media_type: message.media_type,
+        media_url: message.media_url,
+        created_at: message.created_at,
+        date: myDate(message.created_at),
+        deleted_at: message.deleted_at,
+        is_me: message.sender_id == userID,
+      };
+    });
 
-  return { chat: chat[0], user: user[0], messages: sanitizedMessages };
+    return { chat: chat[0], user: user[0], messages: sanitizedMessages };
+  } else if (chat[0].chat_type == "group") {
+    const { rows: group } = await pool.query(
+      `
+        SELECT
+          g.id,
+          g.name,
+          g.description,
+          g.avatar
+        FROM groups g
+        JOIN chats_participants cpts
+          ON cpts.chat_id = g.chat_id
+        WHERE g.chat_id = $1
+      `,
+      [chat[0].id],
+    );
+
+    // getting messages
+    const { rows: messages } = await pool.query(
+      `
+    SELECT
+        m.*,
+        u.username,
+        u.avatar
+    FROM messages m
+    LEFT JOIN users u
+      ON m.sender_id = u.id
+    WHERE chat_id = $1
+    ORDER BY created_at ASC
+    `,
+      [chatId],
+    );
+
+    const sanitizedMessages = messages.map((message) => {
+      return {
+        id: message.id,
+        chat_id: message.chat_id,
+        username: message.username,
+        avatar: message.avatar,
+        message_type: message.message_type,
+        sender_id: message.sender_id,
+        content: message.content,
+        media_type: message.media_type,
+        media_url: message.media_url,
+        created_at: message.created_at,
+        date: myDate(message.created_at),
+        deleted_at: message.deleted_at,
+        is_me: message.sender_id == userID,
+      };
+    });
+
+    return { chat: chat[0], group: group[0], messages: sanitizedMessages };
+  }
 };
