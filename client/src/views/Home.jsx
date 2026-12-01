@@ -8,6 +8,7 @@ import NavigationNav from "../components/Navigation";
 import Discover from "./Discover";
 import Profile from "./Profile";
 import Requests from "./Requests";
+import ProfileUpdate from "./ProfileUpdate";
 
 function Home() {
   const sVerify = async () => {
@@ -36,6 +37,7 @@ function Home() {
           <Route path="/requests" element={<Requests />} />
           <Route path="/discover" element={<Discover />} />
           <Route path="/profile" element={<Profile />} />
+          <Route path="/profile/update" element={<ProfileUpdate />} />
         </Routes>
       </main>
     </SocketContextProvider>

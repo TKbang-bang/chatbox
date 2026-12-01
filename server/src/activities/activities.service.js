@@ -285,3 +285,20 @@ export const createGroupService = async (
     client.release();
   }
 };
+
+export const getUserInfoService = async (userID) => {
+  const { rows: user } = await pool.query(
+    `
+    SELECT
+      firstname,
+      lastname,
+      username,
+      avatar
+    FROM users
+    WHERE id = $1
+  `,
+    [userID],
+  );
+
+  return user[0];
+};

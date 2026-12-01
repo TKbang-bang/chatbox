@@ -6,6 +6,7 @@ import {
   CloseIcon,
   GetInChatIcon,
   GroupIcon,
+  ImageIcon,
   PlusIcon,
   SearhIcon,
   UserIcon,
@@ -51,6 +52,7 @@ function ChatAside() {
             id: msg.id,
             message_type: msg.message_type,
             media_type: msg.media_type,
+            username: msg.username,
             content: msg.content,
             created_at: msg.created_at,
             date: msg.date,
@@ -223,6 +225,12 @@ function ChatAside() {
                         {dt.last_message.is_me && (
                           <span className="you">You: </span>
                         )}
+
+                        {dt.last_message.media_type && (
+                          <span className="spimg">
+                            <ImageIcon />
+                          </span>
+                        )}
                         <span>{dt.last_message.content}</span>
                       </p>
                     </div>
@@ -255,6 +263,12 @@ function ChatAside() {
                         {!dt.last_message.is_me && (
                           <span className="you">
                             {dt.last_message.username}:{" "}
+                          </span>
+                        )}
+
+                        {dt.last_message.media_type && (
+                          <span className="spimg">
+                            <ImageIcon />
                           </span>
                         )}
                         <span>{dt.last_message.content}</span>

@@ -253,9 +253,23 @@
         .last_message {
           display: flex;
           justify-content: flex-start;
-          align-items: flex-start;
+          align-items: center;
           font-size: 0.8rem;
           color: var(--pale-text);
+
+          .spimg {
+            /* border: 1px solid #000; */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100%;
+            margin-right: 0.2rem;
+
+            svg {
+              width: 0.8rem;
+              height: 0.8rem;
+            }
+          }
         }
       }
 

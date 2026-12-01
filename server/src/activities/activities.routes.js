@@ -3,6 +3,7 @@ import {
   createGroupController,
   deleteRequestController,
   getRequestsController,
+  getUserInfoController,
   groupRequestAcceptController,
   groupRequestsDeclineController,
   requestAcceptController,
@@ -30,5 +31,6 @@ activitiesRoutes.post(
   upload.single("group_profille"),
   createGroupController,
 );
+activitiesRoutes.get("/user/profile", getUserInfoController);
 
 export default activitiesRoutes;

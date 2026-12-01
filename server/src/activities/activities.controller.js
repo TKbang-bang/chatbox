@@ -6,6 +6,7 @@ import {
   createGroupService,
   deleteRequestService,
   getRequestsService,
+  getUserInfoService,
   groupRequestAcceptService,
   groupRequestsDeclineService,
   requestAcceptService,
@@ -120,6 +121,18 @@ export const createGroupController = async (req, res, next) => {
   } catch (error) {
     req.file && (await unlink(req.file.path));
 
+    next(error);
+  }
+};
+
+export const getUserInfoController = async (req, res, next) => {
+  try {
+    const { userID } = req;
+
+    const result = await getUserInfoService(userID);
+
+    res.status(200).json(result);
+  } catch (error) {
     next(error);
   }
 };
