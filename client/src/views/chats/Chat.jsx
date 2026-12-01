@@ -175,7 +175,7 @@ function Chat() {
                         <img
                           src={
                             msg?.avatar
-                              ? `${import.meta.env.VITE_SERVER_URL}/uploads/profiles/${msg?.avatar}`
+                              ? `${import.meta.env.VITE_SERVER_URL}/uploads/images/${msg?.avatar}`
                               : noUser
                           }
                           alt={msg?.username}

@@ -12,6 +12,7 @@ import {
   requestAcceptService,
   requestsDeclineService,
   sendRequestService,
+  updateUserProfileService,
 } from "./activities.service.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -133,6 +134,21 @@ export const getUserInfoController = async (req, res, next) => {
 
     res.status(200).json(result);
   } catch (error) {
+    next(error);
+  }
+};
+
+export const updateUserProfileController = async (req, res, next) => {
+  try {
+    const { filename } = req.file;
+    const { userID } = req;
+
+    await updateUserProfileService(userID, filename);
+
+    res.status(204).end();
+  } catch (error) {
+    req.file && (await unlink(req.file.path));
+
     next(error);
   }
 };

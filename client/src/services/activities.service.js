@@ -154,3 +154,25 @@ export const getUserInformation_ = async () => {
     };
   }
 };
+
+export const updateUserProfile = async (file) => {
+  try {
+    const formData = new FormData();
+    formData.append("profile", file);
+
+    const response = await api.patch(
+      "/activities/user/profile/update",
+      formData,
+    );
+    if (response.status != 204) throw new Error(response.data?.error?.message);
+
+    return { success: true };
+  } catch (error) {
+    console.log(error);
+
+    return {
+      success: false,
+      message: error.response?.data?.error?.message || "Unexpected Error",
+    };
+  }
+};

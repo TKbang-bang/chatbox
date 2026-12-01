@@ -9,6 +9,7 @@ import {
   requestAcceptController,
   requestsDeclineController,
   sendRequestConroller,
+  updateUserProfileController,
 } from "./activities.controller.js";
 import upload from "../utils/multer.js";
 
@@ -32,5 +33,10 @@ activitiesRoutes.post(
   createGroupController,
 );
 activitiesRoutes.get("/user/profile", getUserInfoController);
+activitiesRoutes.patch(
+  "/user/profile/update",
+  upload.single("profile"),
+  updateUserProfileController,
+);
 
 export default activitiesRoutes;

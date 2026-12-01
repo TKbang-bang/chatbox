@@ -302,3 +302,14 @@ export const getUserInfoService = async (userID) => {
 
   return user[0];
 };
+
+export const updateUserProfileService = async (userID, filename) => {
+  await pool.query(
+    `
+      UPDATE users
+      SET avatar = $2
+      WHERE id = $1
+    `,
+    [userID, filename],
+  );
+};

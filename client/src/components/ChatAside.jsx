@@ -210,7 +210,7 @@ function ChatAside() {
                     <img
                       src={
                         dt.user.avatar
-                          ? `${import.meta.env.VITE_SERVER_URL}/uploads/images/${dt.avatar}`
+                          ? `${import.meta.env.VITE_SERVER_URL}/uploads/images/${dt.user.avatar}`
                           : noUser
                       }
                       alt={dt.user.username}
