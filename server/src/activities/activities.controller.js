@@ -3,6 +3,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 
 import {
+  blockUserService,
   createGroupService,
   deleteRequestService,
   getRequestsService,
@@ -12,6 +13,7 @@ import {
   requestAcceptService,
   requestsDeclineService,
   sendRequestService,
+  unblockUserService,
   updateUserProfileService,
 } from "./activities.service.js";
 
@@ -149,6 +151,32 @@ export const updateUserProfileController = async (req, res, next) => {
   } catch (error) {
     req.file && (await unlink(req.file.path));
 
+    next(error);
+  }
+};
+
+export const blockUserController = async (req, res, next) => {
+  try {
+    const { userId } = req.body;
+    const { userID } = req;
+
+    await blockUserService(userID, userId);
+
+    res.status(204).end();
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const unblockUserController = async (req, res, next) => {
+  try {
+    const { userId } = req.body;
+    const { userID } = req;
+
+    await unblockUserService(userID, userId);
+
+    res.status(204).end();
+  } catch (error) {
     next(error);
   }
 };

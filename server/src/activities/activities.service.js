@@ -313,3 +313,24 @@ export const updateUserProfileService = async (userID, filename) => {
     [userID, filename],
   );
 };
+
+export const blockUserService = async (userID, userId) => {
+  await pool.query(
+    `
+      INSERT INTO blocked_users
+        (blocker_user_id, blocked_user_id)
+      VALUES ($1, $2) ON CONFLICT DO NOTHING
+    `,
+    [userID, userId],
+  );
+};
+
+export const unblockUserService = async (userID, userId) => {
+  await pool.query(
+    `
+      DELETE FROM blocked_users
+      WHERE blocker_user_id = $1 AND blocked_user_id = $2
+    `,
+    [userID, userId],
+  );
+};

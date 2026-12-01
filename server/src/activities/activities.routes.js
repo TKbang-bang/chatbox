@@ -1,5 +1,6 @@
 import { Router } from "express";
 import {
+  blockUserController,
   createGroupController,
   deleteRequestController,
   getRequestsController,
@@ -9,6 +10,7 @@ import {
   requestAcceptController,
   requestsDeclineController,
   sendRequestConroller,
+  unblockUserController,
   updateUserProfileController,
 } from "./activities.controller.js";
 import upload from "../utils/multer.js";
@@ -38,5 +40,7 @@ activitiesRoutes.patch(
   upload.single("profile"),
   updateUserProfileController,
 );
+activitiesRoutes.post("/user/block", blockUserController);
+activitiesRoutes.post("/user/unblock", unblockUserController);
 
 export default activitiesRoutes;

@@ -165,7 +165,7 @@ export const getUserChatMessagesService = async (userID, chatId) => {
             AND blocked_user_id = u.id
         ) THEN true
         ELSE false
-        END AS is_blocked,
+        END AS has_blocked,
         CASE
           WHEN EXISTS (
             SELECT 1
@@ -174,7 +174,7 @@ export const getUserChatMessagesService = async (userID, chatId) => {
             AND blocked_user_id = $2
         ) THEN true
         ELSE false
-        END AS has_blocked
+        END AS has_user_blocked_me
     FROM users u
     JOIN chats_participants cpts ON cpts.user_id = u.id AND cpts.chat_id = $1
     WHERE u.id != $2

@@ -168,8 +168,34 @@ export const updateUserProfile = async (file) => {
 
     return { success: true };
   } catch (error) {
-    console.log(error);
+    return {
+      success: false,
+      message: error.response?.data?.error?.message || "Unexpected Error",
+    };
+  }
+};
 
+export const blockUserService_ = async (userId) => {
+  try {
+    const response = await api.post("/activities/user/block", { userId });
+    if (response.status != 204) throw new Error(response.data?.error?.message);
+
+    return { success: true };
+  } catch (error) {
+    return {
+      success: false,
+      message: error.response?.data?.error?.message || "Unexpected Error",
+    };
+  }
+};
+
+export const unblockUserService_ = async (userId) => {
+  try {
+    const response = await api.post("/activities/user/unblock", { userId });
+    if (response.status != 204) throw new Error(response.data?.error?.message);
+
+    return { success: true };
+  } catch (error) {
     return {
       success: false,
       message: error.response?.data?.error?.message || "Unexpected Error",

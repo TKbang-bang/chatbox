@@ -3,8 +3,10 @@ import { NavLink, useParams } from "react-router-dom";
 import "../../styles/views/chat.css";
 import {
   ArrowLeft,
+  BlockIcon,
   CloseIcon,
   ImageIcon,
+  LeaveIcon,
   MoreIcon,
   SendIcon,
 } from "../../svg/icons";
@@ -13,6 +15,10 @@ import { SocketContext } from "../../contexts/socket.context";
 import { getUserInChatService_ } from "../../services/chats.service";
 import { toast } from "sonner";
 import ShowImage from "../../components/ShowImage";
+import {
+  blockUserService_,
+  unblockUserService_,
+} from "../../services/activities.service";
 
 function Chat() {
   const { chatId } = useParams();
@@ -59,6 +65,20 @@ function Chat() {
     document.getElementById("file").value = "";
   };
 
+  const handleBlock = async (userId) => {
+    const result = await blockUserService_(userId);
+    if (!result.success) return toast.error(result.message);
+
+    window.location.reload();
+  };
+
+  const handleUnblock = async (userId) => {
+    const result = await unblockUserService_(userId);
+    if (!result.success) return toast.error(result.message);
+
+    window.location.reload();
+  };
+
   useEffect(() => {
     if (!socket) return;
 
@@ -83,6 +103,8 @@ function Chat() {
       if (result.data.user) {
         setUser(result.data.user);
         setGroup({});
+
+        console.log({ dt: result.data.user });
       } else {
         setGroup(result.data.group);
         setUser({});
@@ -131,8 +153,45 @@ function Chat() {
             </button>
 
             <ul id="menu" popover="auto" className="menu">
-              <li>Block</li>
+              {!user?.has_blocked && (
+                <li>
+                  <button popoverTarget="rus">
+                    Block <BlockIcon />
+                  </button>
+                </li>
+              )}
+              {user?.has_blocked && (
+                <li>
+                  <button onClick={() => handleUnblock(user?.id)}>
+                    Unblock user
+                  </button>
+                </li>
+              )}
             </ul>
+
+            <div id="rus" popover="auto" className="rus">
+              <h2>
+                Block {user.firstname} {user.lastname}
+              </h2>
+              <p>
+                You will no longer be able to communicate with this user until
+                you unblock the user.
+              </p>
+
+              <div className="actions">
+                <button
+                  className="cancel"
+                  popoverTarget="rus"
+                  popoverTargetAction="hide"
+                >
+                  Cancel
+                </button>
+
+                <button className="b" onClick={() => handleBlock(user.id)}>
+                  Block
+                </button>
+              </div>
+            </div>
           </>
         )}
         {group?.id && (
@@ -154,7 +213,9 @@ function Chat() {
             </button>
 
             <ul id="menu" popover="auto" className="menu">
-              <li>Out</li>
+              <li>
+                Out <LeaveIcon />
+              </li>
             </ul>
           </>
         )}
@@ -241,40 +302,42 @@ function Chat() {
         )}
       </div>
 
-      <div className="form_container">
-        <form onSubmit={handleSubmit}>
-          {file && (
-            <div className="file_container">
-              <img src={URL.createObjectURL(file)} alt="file" />
-              <button type="button" onClick={handleClose}>
-                <CloseIcon />
-              </button>
-            </div>
-          )}
+      {!user?.has_blocked && !user?.has_user_blocked_me && (
+        <div className="form_container">
+          <form onSubmit={handleSubmit}>
+            {file && (
+              <div className="file_container">
+                <img src={URL.createObjectURL(file)} alt="file" />
+                <button type="button" onClick={handleClose}>
+                  <CloseIcon />
+                </button>
+              </div>
+            )}
 
-          <input
-            type="file"
-            id="file"
-            className="file"
-            onChange={handleChange}
-          />
+            <input
+              type="file"
+              id="file"
+              className="file"
+              onChange={handleChange}
+            />
 
-          <label htmlFor="file">
-            <ImageIcon />
-          </label>
+            <label htmlFor="file">
+              <ImageIcon />
+            </label>
 
-          <input
-            type="text"
-            placeholder="Send a message..."
-            value={message}
-            onChange={(e) => setMessage(e.target.value)}
-          />
+            <input
+              type="text"
+              placeholder="Send a message..."
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+            />
 
-          <button type="submit">
-            <SendIcon />
-          </button>
-        </form>
-      </div>
+            <button type="submit">
+              <SendIcon />
+            </button>
+          </form>
+        </div>
+      )}
     </section>
   );
 }
