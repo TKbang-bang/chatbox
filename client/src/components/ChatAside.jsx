@@ -260,11 +260,12 @@ function ChatAside() {
                         {dt.last_message.is_me && (
                           <span className="you">You: </span>
                         )}
-                        {!dt.last_message.is_me && (
-                          <span className="you">
-                            {dt.last_message.username}:{" "}
-                          </span>
-                        )}
+                        {!dt.last_message.is_me &&
+                          dt.last_message.message_type != "system" && (
+                            <span className="you">
+                              {dt.last_message.username}:{" "}
+                            </span>
+                          )}
 
                         {dt.last_message.media_type && (
                           <span className="spimg">

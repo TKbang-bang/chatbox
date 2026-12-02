@@ -7,6 +7,7 @@ import {
   getUserInfoController,
   groupRequestAcceptController,
   groupRequestsDeclineController,
+  leaveGroupController,
   requestAcceptController,
   requestsDeclineController,
   sendRequestConroller,
@@ -42,5 +43,6 @@ activitiesRoutes.patch(
 );
 activitiesRoutes.post("/user/block", blockUserController);
 activitiesRoutes.post("/user/unblock", unblockUserController);
+activitiesRoutes.post("/group/leave", leaveGroupController);
 
 export default activitiesRoutes;

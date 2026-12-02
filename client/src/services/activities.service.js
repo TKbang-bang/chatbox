@@ -202,3 +202,17 @@ export const unblockUserService_ = async (userId) => {
     };
   }
 };
+
+export const leaveGroupService_ = async (groupId) => {
+  try {
+    const response = await api.post("/activities/group/leave", { groupId });
+    if (response.status != 204) throw new Error(response.data?.error?.message);
+
+    return { success: true };
+  } catch (error) {
+    return {
+      success: false,
+      message: error.response?.data?.error?.message || "Unexpected Error",
+    };
+  }
+};

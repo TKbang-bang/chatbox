@@ -334,3 +334,108 @@ export const unblockUserService = async (userID, userId) => {
     [userID, userId],
   );
 };
+
+export const leaveGroupService = async (userID, groupId) => {
+  // getting group
+  const { rows: group } = await pool.query(
+    `SELECT * FROM groups WHERE id = $1`,
+    [groupId],
+  );
+  if (!group[0]) throw new ServerError("Group not found", 404);
+
+  // getting user
+  const { rows: currentUser } = await pool.query(
+    `
+        SELECT * FROM users
+        WHERE id = $1
+      `,
+    [userID],
+  );
+
+  if (group[0].admin_user_id != userID) {
+    // leaving as member
+    await pool.query(
+      `
+        DELETE FROM chats_participants
+        WHERE chat_id = $2 AND user_id = $1
+      `,
+      [userID, group[0].chat_id],
+    );
+
+    // leave message
+    await pool.query(
+      `
+        INSERT INTO messages (chat_id, message_type, content)
+        VALUES ($1, 'system', $2)  
+      `,
+      [group[0].chat_id, `${currentUser[0].username} left the chat`],
+    );
+  } else {
+    // leave as admin
+    const client = await pool.connect();
+
+    try {
+      await client.query("BEGIN");
+
+      // getting oldest user apart of current admin
+      const { rows: user } = await client.query(
+        `
+          SELECT
+            u.*
+          FROM users u
+          JOIN chats_participants cpts
+          ON cpts.user_id = u.id AND cpts.chat_id = $2
+          WHERE u.id != $1
+          ORDER BY cpts.joined_at ASC
+          LIMIT 1
+        `,
+        [userID, group[0].chat_id],
+      );
+
+      // update admin user admin to new admin
+      await client.query(
+        `
+          UPDATE groups
+          SET admin_user_id = $1
+          WHERE id = $2
+        `,
+        [user[0].id, group[0].id],
+      );
+
+      // deleting user from chats participants
+      await client.query(
+        `
+          DELETE FROM chats_participants
+          WHERE user_id = $1 AND chat_id = $2
+        `,
+        [userID, group[0].chat_id],
+      );
+
+      // leave message
+      await client.query(
+        `
+        INSERT INTO messages (chat_id, message_type, content)
+        VALUES ($1, 'system', $2)  
+      `,
+        [group[0].chat_id, `${currentUser[0].username} left the chat`],
+      );
+
+      // new admin message
+      await client.query(
+        `
+        INSERT INTO messages (chat_id, message_type, content)
+        VALUES ($1, 'system', $2)  
+      `,
+        [group[0].chat_id, `${user[0].username} is now admin`],
+      );
+
+      await client.query("COMMIT");
+    } catch (error) {
+      await client.query("ROLLBACK");
+
+      throw new ServerError("Internal server error", 500);
+    } finally {
+      client.release();
+    }
+  }
+};

@@ -10,6 +10,7 @@ import {
   getUserInfoService,
   groupRequestAcceptService,
   groupRequestsDeclineService,
+  leaveGroupService,
   requestAcceptService,
   requestsDeclineService,
   sendRequestService,
@@ -174,6 +175,19 @@ export const unblockUserController = async (req, res, next) => {
     const { userID } = req;
 
     await unblockUserService(userID, userId);
+
+    res.status(204).end();
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const leaveGroupController = async (req, res, next) => {
+  try {
+    const { groupId } = req.body;
+    const { userID } = req;
+
+    await leaveGroupService(userID, groupId);
 
     res.status(204).end();
   } catch (error) {

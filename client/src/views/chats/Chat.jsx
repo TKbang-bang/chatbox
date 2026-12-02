@@ -17,6 +17,7 @@ import { toast } from "sonner";
 import ShowImage from "../../components/ShowImage";
 import {
   blockUserService_,
+  leaveGroupService_,
   unblockUserService_,
 } from "../../services/activities.service";
 
@@ -77,6 +78,13 @@ function Chat() {
     if (!result.success) return toast.error(result.message);
 
     window.location.reload();
+  };
+
+  const handleLeaveGroup = async (groupId) => {
+    const result = await leaveGroupService_(groupId);
+    if (!result.success) return toast.error(result.message);
+
+    window.location = "/chats";
   };
 
   useEffect(() => {
@@ -214,9 +222,36 @@ function Chat() {
 
             <ul id="menu" popover="auto" className="menu">
               <li>
-                Out <LeaveIcon />
+                <button popoverTarget="rus">
+                  Leave <LeaveIcon />
+                </button>
               </li>
             </ul>
+
+            <div id="rus" popover="auto" className="rus">
+              <h2>Leave {group?.name}</h2>
+              <p>
+                You will no longer be part of this community until you join
+                again.
+              </p>
+
+              <div className="actions">
+                <button
+                  className="cancel"
+                  popoverTarget="rus"
+                  popoverTargetAction="hide"
+                >
+                  Cancel
+                </button>
+
+                <button
+                  className="b"
+                  onClick={() => handleLeaveGroup(group?.id)}
+                >
+                  Leave
+                </button>
+              </div>
+            </div>
           </>
         )}
       </div>
