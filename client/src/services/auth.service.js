@@ -1,6 +1,11 @@
 import axios from "axios";
 
-import { getAccessToken, setAccessToken } from "./tokens.service.js";
+import {
+  getAccessToken,
+  removeAccessToken,
+  setAccessToken,
+} from "./tokens.service.js";
+import api from "./api.service.js";
 
 export const signupService = async (
   firstname,
@@ -68,4 +73,20 @@ export const verifySession = async () => {
   }
 
   return { success: true };
+};
+export const logoutService_ = async () => {
+  try {
+    const response = await api.get("/auth/logout");
+    if (response.status != 204) throw new Error(response?.data?.error?.message);
+
+    setAccessToken(null);
+    removeAccessToken();
+
+    return { success: true };
+  } catch (error) {
+    return {
+      success: false,
+      message: error?.response?.data?.error?.message || "Unexpected error",
+    };
+  }
 };

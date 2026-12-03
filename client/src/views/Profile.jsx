@@ -1,12 +1,21 @@
 import React, { useEffect, useState } from "react";
 import "../styles/views/profile.css";
-import { CameraIcon } from "../svg/icons";
+import { CameraIcon, LeaveIcon } from "../svg/icons";
 import { getUserInformation_ } from "../services/activities.service";
 import { toast } from "sonner";
 import noUser from "../assets/no_user.png";
+import { logoutService_ } from "../services/auth.service";
 
 function Profile() {
   const [user, setUser] = useState({});
+
+  const handleLogout = async () => {
+    const result = await logoutService_();
+    if (!result.success) return toast.error(result.message);
+
+    window.location = "/signin";
+    return;
+  };
 
   useEffect(() => {
     const getUser = async () => {
@@ -50,6 +59,14 @@ function Profile() {
             <p className="username">{user.username}</p>
           </div>
         </div>
+        <ul className="configs">
+          <li>
+            <button type="button" onClick={handleLogout}>
+              <span>Log Out</span>
+              <LeaveIcon />
+            </button>
+          </li>
+        </ul>
       </div>
     </section>
   );

@@ -50,3 +50,10 @@ export const signinMiddleware = (req, res, next) => {
 export const isUserLogged = (req, res, next) => {
   res.status(204).end();
 };
+
+export const logoutController = (req, res, next) => {
+  req.userID = null;
+  res.clearCookie("access-token");
+  res.clearCookie("refreshToken");
+  res.status(204).end();
+};
