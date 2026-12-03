@@ -41,3 +41,5 @@ seed()
   .finally(async () => {
     await pool.end();
   });
+
+// seeds
