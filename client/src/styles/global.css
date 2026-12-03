@@ -30,6 +30,24 @@ html {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
+  scrollbar-color: #cbd6e1 transparent;
+  scrollbar-width: thin;
+}
+
+*::-webkit-scrollbar {
+  width: 0.5rem;
+  height: 0.5rem;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background-color: #cbd6e1;
+  background-clip: padding-box;
 }
 
 body {

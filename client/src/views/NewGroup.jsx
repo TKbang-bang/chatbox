@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { PlusIcon, SwapArrowsIcon } from "../svg/icons";
+import { ArrowLeft, PlusIcon, SwapArrowsIcon } from "../svg/icons";
 import "../styles/views/new_group.css";
 import { toast } from "sonner";
 import { createGroupService_ } from "../services/activities.service";
@@ -24,6 +24,10 @@ function NewGroup() {
   return (
     <section className="new_group">
       <form className="info_container" onSubmit={handleSubmit}>
+        <a href="/chats" aria-label="Back to chats">
+          <ArrowLeft />
+        </a>
+
         <div className="img_container">
           <input
             type="file"

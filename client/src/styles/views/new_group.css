@@ -3,6 +3,7 @@
   height: 100svh;
   max-height: 100svh;
   overflow-y: auto;
+  background-color: var(--bg);
 
   .info_container {
     padding-block: 2rem;
@@ -11,6 +12,10 @@
     align-items: center;
     flex-direction: column;
     gap: 1rem;
+
+    & > a {
+      display: none;
+    }
 
     .img_container {
       display: flex;
@@ -161,6 +166,34 @@
         background: var(--dark-blue);
         color: #fff;
         font-weight: 600;
+      }
+    }
+  }
+}
+
+@media (max-width: 1024px) {
+  .new_group {
+    overflow-y: auto;
+
+    .info_container > a {
+      position: fixed;
+      top: 1rem;
+      left: 1rem;
+      z-index: 101;
+      display: grid;
+      width: 2.75rem;
+      height: 2.75rem;
+      place-items: center;
+      border: 1px solid var(--bd);
+      border-radius: 50%;
+      color: var(--dark-blue);
+      background: var(--surface);
+      box-shadow: 0 4px 14px rgb(38 54 74 / 10%);
+
+      svg {
+        width: 1.35rem;
+        height: 1.35rem;
+        fill: currentColor;
       }
     }
   }

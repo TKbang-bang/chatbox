@@ -234,7 +234,47 @@ Run these commands from the `server` directory.
 
 ## Screenshots
 
-Screenshots of the application will be added here.
+### Home
+
+![ChatBox Home](./docs/images/home.png)
+
+### Authentication
+
+![Sign In](./docs/images/signin.png)
+
+![Sign Up](./docs/images/signup.png)
+
+### Chats
+
+![Chats](./docs/images/chats.png)
+
+![Conversation](./docs/images/conversation.png)
+
+### Requests
+
+![Discover](./docs/images/requests.png)
+
+### Discover
+
+![Discover](./docs/images/discover.png)
+
+### Groups
+
+![Group Chat](./docs/images/group-chat.png)
+
+### Profile
+
+![User Profile](./docs/images/profile.png)
+
+### Responsive
+
+![User Profile](./docs/images/res1.png)
+![User Profile](./docs/images/res2.png)
+![User Profile](./docs/images/res3.png)
+![User Profile](./docs/images/res4.png)
+![User Profile](./docs/images/res5.png)
+![User Profile](./docs/images/res6.png)
+![User Profile](./docs/images/res7.png)
 
 ## Future Improvements
 

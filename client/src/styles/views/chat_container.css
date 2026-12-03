@@ -7,19 +7,27 @@
 }
 
 @media (max-width: 1024px) {
-  .chat_container {
-    section {
-      position: fixed;
-      right: -100vw;
-      width: 100vw;
-      height: 100svh;
-      top: 0;
-      z-index: 100;
+  .chat_container > .chat,
+  .chat_container > .empty_chat {
+    position: fixed;
+    top: 0;
+    right: -100vw;
+    width: 100vw;
+    height: 100svh;
+    z-index: 100;
+  }
 
-      &.active {
-        right: 0;
-        background: var(--bg);
-      }
-    }
+  .chat_container > .chat.active {
+    right: 0;
+    background: var(--bg);
+  }
+
+  .chat_container > .new_group {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    width: 100vw;
+    height: 100svh;
+    background: var(--bg);
   }
 }
