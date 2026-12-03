@@ -7,6 +7,7 @@
   align-items: flex-start;
   flex-direction: column;
   background-color: #fff;
+  border-right: 1px solid var(--bd);
   padding: 1rem 0.5rem;
   gap: 1.5rem;
   z-index: 10;
@@ -58,13 +59,14 @@
         font-weight: 600;
         color: var(--pale-text);
         fill: currentColor;
-        transition:
-          background-color 0.2s ease,
-          color 0.2s ease,
-          transform 0.2s ease;
 
         &:hover {
-          background-color: var(--bd);
+          background-color: transparent;
+          color: var(--dark-blue);
+
+          svg {
+            fill: currentColor;
+          }
         }
 
         &:focus-visible {
@@ -73,8 +75,12 @@
         }
 
         &.active {
-          background-color: var(--light-blue);
+          background-color: transparent;
           color: var(--blue);
+
+          svg {
+            fill: currentColor;
+          }
         }
 
         img,
@@ -85,7 +91,7 @@
         }
 
         img {
-          background-color: var(--pale-text);
+          background-color: var(--light-blue);
           border-radius: 50%;
           object-fit: cover;
         }
@@ -123,7 +129,7 @@
       background-color: #fff;
       border: 1px solid var(--bd);
       border-radius: 2rem;
-      box-shadow: 0 5px 25px rgb(0 0 0 / 12%);
+      box-shadow: 0 8px 24px rgb(38 54 74 / 12%);
       pointer-events: auto;
 
       li {
@@ -147,9 +153,6 @@
             height: 1.7rem;
           }
 
-          &:hover {
-            transform: translateY(-2px);
-          }
         }
       }
     }

@@ -1,27 +1,28 @@
 .welcome {
+  position: relative;
   display: flex;
+  width: 100%;
+  min-height: 100svh;
   justify-content: center;
   align-items: center;
-  height: 100svh;
-  width: 100vw;
-  position: relative;
+  padding: 5rem 1.5rem;
+  background: var(--bg);
 
   .logo {
-    display: flex;
-    justify-content: center;
-    align-items: center;
     position: absolute;
-    top: 1rem;
-    left: 1rem;
+    top: 1.25rem;
+    left: 1.5rem;
+    display: flex;
+    align-items: center;
     text-decoration: none;
     text-transform: uppercase;
 
     h1 {
       display: flex;
-      justify-content: center;
       align-items: center;
-      gap: 0.2rem;
-      font-size: 1.6rem;
+      gap: 0.35rem;
+      color: var(--dark-blue);
+      font-size: 1.5rem;
 
       svg {
         width: 1.8rem;
@@ -33,66 +34,69 @@
 
   .container {
     display: flex;
-    justify-content: center;
-    align-items: center;
+    width: min(100%, 54rem);
     flex-direction: column;
+    align-items: flex-start;
 
     .w {
-      font-size: 4rem;
+      color: var(--dark-blue);
+      font-size: clamp(2.6rem, 6vw, 4rem);
+      line-height: 1.1;
     }
+
     .w2 {
-      font-size: 2rem;
-      margin-bottom: 2rem;
+      margin-top: 0.75rem;
+      margin-bottom: 1.25rem;
+      color: #7291b1;
+      font-size: clamp(1.5rem, 3vw, 2rem);
+      line-height: 1.25;
     }
 
     p {
+      max-width: 38rem;
       color: var(--pale-text);
-      max-width: 40rem;
+      line-height: 1.75;
     }
 
     .btns {
-      margin-top: 2rem;
       display: flex;
-      justify-content: center;
+      justify-content: flex-start;
       align-items: center;
-      gap: 2rem;
+      gap: 1rem;
+      margin-top: 2rem;
 
       span {
         color: var(--pale-text);
       }
 
       a {
-        border: 1px solid var(--bd);
+        display: flex;
         width: 10rem;
         height: 2.8rem;
-        display: flex;
         justify-content: center;
         align-items: center;
-        text-decoration: none;
-        border-radius: 0.5rem;
-        font-weight: bold;
+        border: 1px solid var(--bd);
+        border-radius: 0.75rem;
         font-size: 1rem;
-        transition: 0.2s linear;
-
-        &:hover {
-          font-size: 0.95rem;
-        }
+        font-weight: 700;
+        text-decoration: none;
 
         &.su {
-          border: 2px solid var(--text);
-          color: var(--text);
+          color: var(--dark-blue);
+          background: var(--surface);
 
           &:hover {
-            background-color: var(--bd);
+            background: var(--light-blue);
           }
         }
 
         &.si {
-          background-color: var(--blue);
-          color: var(--bg);
+          border-color: var(--dark-blue);
+          color: #fff;
+          background: var(--dark-blue);
 
           &:hover {
-            background-color: var(--dark-blue);
+            background: #315275;
           }
         }
       }
@@ -100,30 +104,29 @@
   }
 }
 
-/* @media (max-width: 1024px) {
-}
-*/
-
 @media (max-width: 767px) {
   .welcome {
+    padding: 5rem 1.25rem 2rem;
+
     .logo {
-      top: 0.5rem;
-      left: 0.5rem;
+      top: 0.75rem;
+      left: 0.75rem;
 
       h1 {
-        font-size: 1.4rem;
+        font-size: 1.35rem;
       }
     }
 
     .container {
-      padding: 1rem;
+      align-items: center;
+      text-align: center;
 
       .w {
-        font-size: 3rem;
+        font-size: 2.7rem;
       }
+
       .w2 {
-        font-size: 1.8rem;
-        margin-bottom: 1rem;
+        font-size: 1.5rem;
       }
 
       p {
@@ -131,12 +134,12 @@
       }
 
       .btns {
-        margin-top: 2rem;
-        gap: 0.5rem;
+        width: 100%;
         flex-direction: column;
+        gap: 0.65rem;
 
         a {
-          width: 16rem;
+          width: min(100%, 18rem);
         }
       }
     }

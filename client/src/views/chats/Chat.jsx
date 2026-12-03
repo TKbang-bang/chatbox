@@ -283,7 +283,6 @@ function Chat() {
                   <div className="message">
                     {msg.message_type != "system" && <h3>{msg?.username}</h3>}
                     <p className="content">{msg?.content}</p>
-                    <p className="date">{msg?.date}</p>
                     {msg.media_type && (
                       <>
                         {msg.media_type == "image" && (
@@ -296,6 +295,7 @@ function Chat() {
                         )}
                       </>
                     )}
+                    <p className="date">{msg?.date}</p>
                   </div>
                 </article>
               );
@@ -311,7 +311,6 @@ function Chat() {
                 >
                   <div className="message">
                     <p className="content">{msg?.content}</p>
-                    <p className="date">{msg?.date}</p>
                     {msg.media_type && (
                       <>
                         {msg.media_type == "image" && (
@@ -324,6 +323,7 @@ function Chat() {
                         )}
                       </>
                     )}
+                    <p className="date">{msg?.date}</p>
                   </div>
                 </article>
               );

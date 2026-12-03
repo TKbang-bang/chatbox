@@ -1,29 +1,29 @@
 :root {
-  --text: #040f16;
-  --blue: #3b28cc;
-  --light-blue: #87bfff;
-  --dark-blue: #023047;
-  --pale-text: #374a55;
+  color-scheme: light;
+  --text: #26364a;
+  --blue: #5b83b0;
+  --light-blue: #e8f1fa;
+  --dark-blue: #3e6288;
+  --pale-text: #6b7b8d;
+  --bd: #dce5ed;
+  --bg: #f4f7fa;
+  --surface: #ffffff;
+  --surface-soft: #f8fafc;
+  --header: "Manrope", "Segoe UI", sans-serif;
+  --texts: "DM Sans", "Segoe UI", sans-serif;
 
-  --bd: #b5c4ca;
-  --bg: #e5ecee;
-
-  --header: "Momo Trust Display", sans-serif;
-  --texts: "Roboto Mono", monospace;
-
-  letter-spacing: 0.18px;
-  color-scheme: light dark;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #001233;
-    --text: #e1eff6;
-  }
+  font-family: var(--texts);
+  color: var(--text);
+  background: var(--bg);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 html {
-  scroll-behavior: smooth;
+  min-width: 320px;
+  min-height: 100%;
 }
 
 * {
@@ -33,24 +33,63 @@ html {
 }
 
 body {
+  min-width: 320px;
+  min-height: 100vh;
   background-color: var(--bg);
   color: var(--text);
   font-family: var(--texts);
+  letter-spacing: 0;
+}
+
+button,
+input,
+textarea {
+  color: inherit;
+  font: inherit;
+}
+
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #96a3b1;
+}
+
+::selection {
+  color: var(--dark-blue);
+  background: var(--light-blue);
 }
 
 .header {
   font-family: var(--header);
+  letter-spacing: -0.035em;
 }
 
 .first {
-  color: var(--blue);
+  color: var(--dark-blue);
 }
+
 .second {
-  color: var(--light-blue);
+  color: #7291b1;
 }
 
-/* @media (max-width: 1024px) {
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
-
-@media (max-width: 767px) {
-} */

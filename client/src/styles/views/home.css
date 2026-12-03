@@ -7,3 +7,21 @@
   position: relative;
   overflow: hidden;
 }
+
+.empty_chat {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  padding: 2rem;
+  color: var(--pale-text);
+  background-color: var(--bg);
+
+  h1 {
+    font-family: var(--header);
+    font-size: clamp(1.25rem, 3vw, 1.8rem);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+  }
+}

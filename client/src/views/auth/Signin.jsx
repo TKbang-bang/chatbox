@@ -77,7 +77,7 @@ function Signin() {
           </div>
 
           <button>
-            {loading ? <div className="loader"></div> : "Sign Up"}
+            {loading ? <div className="loader"></div> : "Sign In"}
           </button>
 
           <p>

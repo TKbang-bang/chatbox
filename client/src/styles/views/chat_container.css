@@ -19,18 +19,7 @@
       &.active {
         right: 0;
         background: var(--bg);
-        animation: chat_appear 0.1s ease-in-out;
       }
     }
-  }
-}
-
-@keyframes chat_appear {
-  from {
-    right: -100vw;
-  }
-
-  to {
-    right: 0;
   }
 }
