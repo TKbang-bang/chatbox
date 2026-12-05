@@ -54,6 +54,8 @@ function NewGroup() {
             type="text"
             placeholder="Group name..."
             value={name}
+            maxLength={30}
+            minLength={3}
             onChange={(e) => setName(e.target.value)}
           />
 
@@ -62,6 +64,7 @@ function NewGroup() {
               placeholder="Description..."
               value={description}
               maxLength={200}
+              minLength={3}
               onChange={(e) => setDescription(e.target.value)}
             />
 

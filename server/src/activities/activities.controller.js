@@ -76,10 +76,10 @@ export const requestsDeclineController = async (req, res, next) => {
 
 export const groupRequestsDeclineController = async (req, res, next) => {
   try {
-    const { group_id, user_id, type } = req.body;
+    const { groupId, userId } = req.body;
     const { userID } = req;
 
-    await groupRequestsDeclineService(userID, user_id, group_id, type);
+    await groupRequestsDeclineService(userID, userId, groupId);
 
     res.status(204).end();
   } catch (error) {
@@ -89,10 +89,10 @@ export const groupRequestsDeclineController = async (req, res, next) => {
 
 export const requestAcceptController = async (req, res, next) => {
   try {
-    const { id, type } = req.body;
+    const { id } = req.body;
     const { userID } = req;
 
-    await requestAcceptService(userID, type, id);
+    await requestAcceptService(userID, id);
 
     res.status(201).json({ message: "Chat created" });
   } catch (error) {
@@ -102,7 +102,7 @@ export const requestAcceptController = async (req, res, next) => {
 
 export const groupRequestAcceptController = async (req, res, next) => {
   try {
-    const { userId, groupId, type } = req.body;
+    const { userId, groupId } = req.body;
     const { userID } = req;
 
     await groupRequestAcceptService(userID, userId, groupId);

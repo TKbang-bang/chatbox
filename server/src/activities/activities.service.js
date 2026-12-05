@@ -126,61 +126,56 @@ export const groupRequestsDeclineService = async (
   userID,
   senderId,
   groupId,
-  type,
 ) => {
-  if (type == "group") {
-    await declineGroupRequests(userID, groupId, senderId);
+  await declineGroupRequests(userID, groupId, senderId);
 
-    return;
-  }
+  return;
 };
 
-export const requestAcceptService = async (userID, type, id) => {
-  if (type == "user") {
-    const { rows } = await pool.query(
-      "SELECT * FROM users_requests WHERE sender_user_id = $1 AND to_user_id = $2",
+export const requestAcceptService = async (userID, id) => {
+  const { rows } = await pool.query(
+    "SELECT * FROM users_requests WHERE sender_user_id = $1 AND to_user_id = $2",
+    [id, userID],
+  );
+  if (!rows[0]) throw new ServerError("request not found", 404);
+
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+
+    // creating chat
+    const { rows: chat } = await client.query(
+      `INSERT INTO chats (chat_type) VALUES ('users') RETURNING *`,
+    );
+    const chatID = chat[0].id;
+
+    // inserting participants
+    await client.query(
+      `INSERT INTO chats_participants (chat_id, user_id) VALUES ($1, $2), ($1, $3)`,
+      [chatID, userID, id],
+    );
+
+    // first message (system message)
+    await client.query(
+      `INSERT INTO messages (chat_id, message_type, content) VALUES ($1, 'system', 'Chat created')`,
+      [chatID],
+    );
+
+    // deleting request
+    await client.query(
+      `DELETE FROM users_requests WHERE sender_user_id = $1 AND to_user_id = $2`,
       [id, userID],
     );
-    if (!rows[0]) throw new ServerError("request not found", 404);
 
-    const client = await pool.connect();
-    try {
-      await client.query("BEGIN");
+    await client.query("COMMIT");
+  } catch (error) {
+    await client.query("ROLLBACK");
 
-      // creating chat
-      const { rows: chat } = await client.query(
-        `INSERT INTO chats (chat_type) VALUES ('users') RETURNING *`,
-      );
-      const chatID = chat[0].id;
+    console.log(error);
 
-      // inserting participants
-      await client.query(
-        `INSERT INTO chats_participants (chat_id, user_id) VALUES ($1, $2), ($1, $3)`,
-        [chatID, userID, id],
-      );
-
-      // first message (system message)
-      await client.query(
-        `INSERT INTO messages (chat_id, message_type, content) VALUES ($1, 'system', 'Chat created')`,
-        [chatID],
-      );
-
-      // deleting request
-      await client.query(
-        `DELETE FROM users_requests WHERE sender_user_id = $1 AND to_user_id = $2`,
-        [id, userID],
-      );
-
-      await client.query("COMMIT");
-    } catch (error) {
-      await client.query("ROLLBACK");
-
-      console.log(error);
-
-      throw new ServerError("Internal server error", 500);
-    } finally {
-      client.release();
-    }
+    throw new ServerError("Internal server error", 500);
+  } finally {
+    client.release();
   }
 };
 

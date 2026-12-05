@@ -66,11 +66,11 @@ export const diclineRequest_ = async (id, type) => {
   }
 };
 
-export const diclineGroupRequest_ = async (group_id, user_id, requestType) => {
+export const diclineGroupRequest_ = async (groupId, userId, requestType) => {
   try {
     const response = await api.post("/activities/requests/decline/group", {
-      group_id,
-      user_id,
+      groupId,
+      userId,
       type: requestType,
     });
     if (response.status != 204) throw new Error(response.data?.error?.message);
