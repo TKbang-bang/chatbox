@@ -40,16 +40,17 @@ export const getRequestsMiddleware = (req, res, next) => {
 
     // limit validation
     limit = limit ? limit : 5;
-    if (isNaN(Number.isInteger(limit)))
+    if (Number.isInteger(limit))
       throw new ServerError("Limit must be a number", 400);
-    if (Number.isInteger(limit) < 5 || Number.isInteger(limit) > 50)
-      throw new ServerError("Limit should not be between 5 and 50", 400);
+
+    if (Number(limit) < 5 || Number(limit) > 50)
+      throw new ServerError("Limit should be between 5 and 50", 400);
 
     // page validation
     page = page ? page : 1;
-    if (isNaN(Number.isInteger(page)))
+    if (Number.isInteger(page))
       throw new ServerError("Page must be a number", 400);
-    if (page < 1) page = 1;
+    if (Number(page) < 1) page = 1;
 
     next();
   } catch (error) {

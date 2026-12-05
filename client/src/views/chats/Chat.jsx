@@ -246,6 +246,8 @@ function Chat() {
 
                 <button
                   className="b"
+                  popoverTarget="rus"
+                  popoverTargetAction="hide"
                   onClick={() => handleLeaveGroup(group?.id)}
                 >
                   Leave

@@ -49,7 +49,7 @@ export const getUsersRequests = async (userID, page, limit) => {
         FROM users u
         JOIN users_requests ur
         ON ur.sender_user_id = u.id AND to_user_id = $1
-        ORDER BY u.id
+        ORDER BY ur.sent_at DESC
       ),
       paginated_data AS (
         SELECT * FROM my_users_requests

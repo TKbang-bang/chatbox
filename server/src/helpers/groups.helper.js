@@ -41,7 +41,7 @@ export const getGroupsRequests = async (userID, page, limit) => {
         JOIN users u
           ON u.id = gr.sender_user_id
         WHERE g.admin_user_id = $1
-        ORDER BY g.id DESC
+        ORDER BY gr.sent_at DESC
       ),
       paginated_data AS (
         SELECT * FROM my_groups_requests

@@ -387,6 +387,8 @@ export const leaveGroupService = async (userID, groupId) => {
         [userID, group[0].chat_id],
       );
 
+      if (!user[0]) throw new Error("myErr,You can not leave");
+
       // update admin user admin to new admin
       await client.query(
         `
@@ -428,7 +430,11 @@ export const leaveGroupService = async (userID, groupId) => {
     } catch (error) {
       await client.query("ROLLBACK");
 
-      throw new ServerError("Internal server error", 500);
+      let message = null;
+
+      if (error.message.startsWith("myErr"))
+        message = error.message.split(",")[1];
+      throw new ServerError(message ? message : "Internal server error", 500);
     } finally {
       client.release();
     }
