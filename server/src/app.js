@@ -12,6 +12,9 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 // creating express application
 const app = express();
 
+// setters
+app.set("trust proxy", 1);
+
 // middlewares
 app.use(express.json());
 app.use(
