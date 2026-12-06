@@ -100,7 +100,7 @@ describe("GET /activities/requests", () => {
     },
   );
 
-  test.each([4, "4", 51])(
+  test.each([4, "4", 51, 10.5])(
     "should return 400 status code if limit is %p",
     async (limit) => {
       const response = await request(app)
@@ -113,7 +113,7 @@ describe("GET /activities/requests", () => {
     },
   );
 
-  test.each(["page", ""])(
+  test.each(["page", "", 3.5])(
     "should return 400 status code if page is %p",
     async (page) => {
       const response = await request(app)

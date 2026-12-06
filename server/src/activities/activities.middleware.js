@@ -38,19 +38,22 @@ export const getRequestsMiddleware = (req, res, next) => {
 
     typesValidation(t);
 
-    // limit validation
-    limit = limit ? limit : 5;
-    if (Number.isInteger(limit))
-      throw new ServerError("Limit must be a number", 400);
+    // Pagination validation
+    limit = limit === undefined ? 5 : Number(limit);
+    page = page === undefined ? 1 : Number(page);
 
-    if (Number(limit) < 5 || Number(limit) > 50)
+    if (!Number.isInteger(limit))
+      throw new ServerError("Limit must be an integer", 400);
+
+    if (limit < 5 || limit > 50)
       throw new ServerError("Limit should be between 5 and 50", 400);
 
-    // page validation
-    page = page ? page : 1;
-    if (Number.isInteger(page))
-      throw new ServerError("Page must be a number", 400);
-    if (Number(page) < 1) page = 1;
+    if (!Number.isInteger(page))
+      throw new ServerError("Page must be an integer", 400);
+
+    if (page < 1) throw new ServerError("Page must be greater than 0", 400);
+
+    req.newQueries = { t, limit, page };
 
     next();
   } catch (error) {

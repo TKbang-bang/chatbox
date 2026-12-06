@@ -50,7 +50,7 @@ export const deleteRequestController = async (req, res, next) => {
 
 export const getRequestsController = async (req, res, next) => {
   try {
-    const { t, limit, page } = req.query;
+    const { t, limit, page } = req.newQueries;
     const { userID } = req;
 
     const data = await getRequestsService(userID, t, page, limit);
