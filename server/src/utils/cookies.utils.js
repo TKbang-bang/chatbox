@@ -6,6 +6,13 @@ export const cookieOptions = {
   path: "/",
 };
 
+export const clearCookieOptions = {
+  httpOnly: true,
+  secure: process.env.NODE_ENV === "production",
+  sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+  path: "/",
+};
+
 export const sendingCookies = (res, accessToken, refreshToken, message) => {
   res.cookie("refreshToken", refreshToken, cookieOptions);
   res.setHeader("access-token", accessToken);

@@ -1,3 +1,4 @@
+import { clearCookieOptions } from "../utils/cookies.utils.js";
 import {
   emailValidation,
   nameValidation,
@@ -45,15 +46,4 @@ export const signinMiddleware = (req, res, next) => {
   } catch (error) {
     next(error);
   }
-};
-
-export const isUserLogged = (req, res, next) => {
-  res.status(204).end();
-};
-
-export const logoutController = (req, res, next) => {
-  req.userID = null;
-  res.clearCookie("access-token");
-  res.clearCookie("refreshToken");
-  res.status(204).end();
 };

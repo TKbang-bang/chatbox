@@ -1,6 +1,6 @@
 import { signinService, signupService } from "./auth.service.js";
 import { createAccessToken, createRefreshToken } from "../utils/token.utils.js";
-import { sendingCookies } from "../utils/cookies.utils.js";
+import { clearCookieOptions, sendingCookies } from "../utils/cookies.utils.js";
 
 export const signupController = async (req, res, next) => {
   try {
@@ -53,4 +53,15 @@ export const signinController = async (req, res, next) => {
   } catch (error) {
     next(error);
   }
+};
+
+export const isUserLoggedController = (req, res, next) => {
+  res.status(204).end();
+};
+
+export const logoutController = (req, res, next) => {
+  req.userID = null;
+  res.clearCookie("access-token");
+  res.clearCookie("refreshToken", clearCookieOptions);
+  res.status(204).end();
 };
