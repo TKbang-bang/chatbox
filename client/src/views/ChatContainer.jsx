@@ -6,6 +6,7 @@ import ChatAside from "../components/ChatAside";
 
 import "../styles/views/chat_container.css";
 import NewGroup from "./NewGroup";
+import NotFound from "./NotFound";
 
 function ChatContainer() {
   return (
@@ -16,6 +17,8 @@ function ChatContainer() {
         <Route path="/chats/" element={<EmptyChat />} />
         <Route path="/chats/:chatId" element={<Chat />} />
         <Route path="/newgroup" element={<NewGroup />} />
+
+        <Route path="*" element={<NotFound />} />
       </Routes>
     </section>
   );

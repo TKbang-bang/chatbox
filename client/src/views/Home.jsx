@@ -9,6 +9,7 @@ import Discover from "./Discover";
 import Profile from "./Profile";
 import Requests from "./Requests";
 import ProfileUpdate from "./ProfileUpdate";
+import NotFound from "./NotFound";
 
 function Home() {
   const sVerify = async () => {
@@ -33,11 +34,19 @@ function Home() {
         <NavigationNav />
 
         <Routes>
-          <Route path="*" element={<ChatContainer />} />
+          {/* <Route path="*" element={<ChatContainer />} />
+          <Route path="/requests" element={<Requests />} />
+          <Route path="/discover" element={<Discover />} />
+          <Route path="/profile" element={<Profile />} />
+          <Route path="/profile/update" element={<ProfileUpdate />} /> */}
+
+          <Route path="/" element={<ChatContainer />} />
           <Route path="/requests" element={<Requests />} />
           <Route path="/discover" element={<Discover />} />
           <Route path="/profile" element={<Profile />} />
           <Route path="/profile/update" element={<ProfileUpdate />} />
+
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
     </SocketContextProvider>
