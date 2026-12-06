@@ -3,7 +3,9 @@ import "../styles/components/chat_aside.css";
 import { Link, NavLink } from "react-router-dom";
 
 import {
+  ChatIcon,
   CloseIcon,
+  DiscoverIcon,
   GetInChatIcon,
   GroupIcon,
   ImageIcon,
@@ -282,13 +284,19 @@ function ChatAside() {
             ))}
           </>
         ) : (
-          <h1>No Chats</h1>
+          <div className="no_chats" aria-labelledby="no-chats-title">
+            <div className="no_chats_icon" aria-hidden="true">
+              <ChatIcon />
+            </div>
+            <h2 id="no-chats-title">No conversations yet</h2>
+            <p>Discover people and start a conversation to see it here.</p>
+            <Link to="/discover?t=all" className="no_chats_link">
+              <DiscoverIcon />
+              <span>Discover people</span>
+            </Link>
+          </div>
         )}
       </div>
-
-      {/* <button className="gc">
-        <PlusIcon />
-      </button> */}
     </aside>
   );
 }

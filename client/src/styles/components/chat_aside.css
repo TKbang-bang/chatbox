@@ -202,6 +202,86 @@
     flex-direction: column;
     /* gap: 1rem; */
 
+    .no_chats {
+      display: flex;
+      width: min(100%, 21rem);
+      align-self: center;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem 1.25rem;
+      text-align: center;
+
+      .no_chats_icon {
+        display: grid;
+        width: 4rem;
+        height: 4rem;
+        place-items: center;
+        margin-bottom: 1rem;
+        border: 1px solid #d3e1ee;
+        border-radius: 1.35rem;
+        color: var(--dark-blue);
+        background: var(--light-blue);
+        box-shadow: 0 0.5rem 1.25rem rgb(62 98 136 / 10%);
+        transform: rotate(-5deg);
+
+        svg {
+          width: 2rem;
+          height: 2rem;
+          fill: currentColor;
+          transform: rotate(5deg);
+        }
+      }
+
+      h2 {
+        color: var(--text);
+        font-family: var(--header);
+        font-size: 1.05rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
+
+      p {
+        max-width: 17rem;
+        margin-top: 0.4rem;
+        color: var(--pale-text);
+        font-size: 0.85rem;
+        line-height: 1.55;
+      }
+
+      .no_chats_link {
+        display: inline-flex;
+        min-height: 2.55rem;
+        align-items: center;
+        justify-content: center;
+        gap: 0.45rem;
+        margin-top: 1rem;
+        padding: 0.5rem 0.85rem;
+        border: 1px solid #cbdced;
+        border-radius: 0.7rem;
+        color: var(--dark-blue);
+        background: var(--light-blue);
+        font-size: 0.85rem;
+        font-weight: 600;
+        text-decoration: none;
+        transition:
+          background-color 0.2s ease,
+          border-color 0.2s ease,
+          transform 0.2s ease;
+
+        &:hover {
+          border-color: #b7cde0;
+          background: #dceaf6;
+          transform: translateY(-1px);
+        }
+
+        svg {
+          width: 1.1rem;
+          height: 1.1rem;
+          fill: currentColor;
+        }
+      }
+    }
+
     .chat_article {
       background-color: var(--surface);
       width: 100%;
@@ -405,6 +485,21 @@
 
               a {
                 right: 0.5rem;
+              }
+            }
+
+            .chats_found .no_chats {
+              width: min(100%, 24rem);
+              padding: 1.75rem 1rem;
+
+              .no_chats_icon {
+                width: 3.75rem;
+                height: 3.75rem;
+                border-radius: 1.2rem;
+              }
+
+              p {
+                max-width: 19rem;
               }
             }
           }
