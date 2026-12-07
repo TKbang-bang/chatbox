@@ -1,17 +1,20 @@
-import React, { useEffect, useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import "../styles/views/profile.css";
 import { CameraIcon, LeaveIcon } from "../svg/icons";
 import { getUserInformation_ } from "../services/activities.service";
 import { toast } from "sonner";
 import noUser from "../assets/no_user.png";
 import { logoutService_ } from "../services/auth.service";
+import { SocketContext } from "../contexts/socket.context";
 
 function Profile() {
   const [user, setUser] = useState({});
+  const socket = useContext(SocketContext);
 
   const handleLogout = async () => {
     const result = await logoutService_();
     if (!result.success) return toast.error(result.message);
+    socket.emit("logout");
 
     window.location = "/signin";
     return;

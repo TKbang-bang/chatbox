@@ -12,11 +12,29 @@ import {
 } from "../utils/uploadImages.util.js";
 
 export const setUserOnline = (socket, onlineUsers) => {
-  if (!socket.userID) return socket.disconnect(true);
+  if (!socket.userID) {
+    socket.disconnect(true);
+    return;
+  }
 
-  const userSocket = onlineUsers.get(socket.userID) || new Set();
-  userSocket.add(socket.id);
-  onlineUsers.set(socket.userID, userSocket);
+  const sockets = onlineUsers.get(socket.userID) || new Set();
+  sockets.add(socket.id);
+  onlineUsers.set(socket.userID, sockets);
+};
+
+export const setUserOffline = (socket, onlineUsers) => {
+  if (!socket.userID) return;
+
+  const sockets = onlineUsers.get(socket.userID);
+  if (!sockets) return;
+
+  sockets.delete(socket.id);
+
+  if (sockets.size === 0) {
+    onlineUsers.delete(socket.userID);
+  }
+
+  console.log("Socket disconnected:", socket.id);
 };
 
 export const createMessageService = async (userID, data) => {

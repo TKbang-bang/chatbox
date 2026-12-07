@@ -1,7 +1,7 @@
 import { Server } from "socket.io";
 
 import { ioAuth } from "./socket.auth.js";
-import { setUserOnline } from "./socket.service.js";
+import { setUserOffline, setUserOnline } from "./socket.service.js";
 import { clientMessageController } from "./socket.controller.js";
 
 const ioConnection = (server) => {
@@ -24,6 +24,9 @@ const ioConnection = (server) => {
     socket.on("client_message", (data) =>
       clientMessageController(io, socket, onlineUsers, data),
     );
+
+    socket.on("logout", () => setUserOffline(socket, onlineUsers));
+    socket.on("disconnect", () => setUserOffline(socket, onlineUsers));
   });
 };
 
