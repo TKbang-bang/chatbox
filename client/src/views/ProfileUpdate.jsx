@@ -43,14 +43,7 @@ function ProfileUpdate() {
             {file ? (
               <img src={URL.createObjectURL(file)} />
             ) : (
-              <img
-                src={
-                  user.avatar
-                    ? `${import.meta.env.VITE_SERVER_URL}/uploads/images/${user.avatar}`
-                    : noUser
-                }
-                alt=""
-              />
+              <img src={user.avatar ? user.avatar : noUser} alt="" />
             )}
             <label htmlFor="file" className="lbl">
               <CameraIcon />

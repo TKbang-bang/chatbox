@@ -35,20 +35,6 @@ function Home() {
         <NavigationNav />
 
         <Routes>
-          {/* <Route path="*" element={<ChatContainer />} />
-          <Route path="/requests" element={<Requests />} />
-          <Route path="/discover" element={<Discover />} />
-          <Route path="/profile" element={<Profile />} />
-          <Route path="/profile/update" element={<ProfileUpdate />} /> */}
-
-          {/* <Route path="/" element={<ChatContainer />} />
-          <Route path="/requests" element={<Requests />} />
-          <Route path="/discover" element={<Discover />} />
-          <Route path="/profile" element={<Profile />} />
-          <Route path="/profile/update" element={<ProfileUpdate />} />
-
-          <Route path="*" element={<NotFound />} /> */}
-
           <Route path="/chats/*" element={<ChatContainer />} />
           <Route path="/newgroup" element={<NewGroup />} />
           <Route path="/requests" element={<Requests />} />

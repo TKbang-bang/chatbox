@@ -14,12 +14,6 @@ function ChatContainer() {
       <ChatAside />
 
       <Routes>
-        {/* <Route path="/chats/" element={<EmptyChat />} />
-        <Route path="/chats/:chatId" element={<Chat />} />
-        <Route path="/newgroup" element={<NewGroup />} />
-
-        <Route path="*" element={<NotFound />} /> */}
-
         <Route path="/" element={<EmptyChat />} />
         <Route path=":chatId" element={<Chat />} />
         <Route path="*" element={<NotFound />} />

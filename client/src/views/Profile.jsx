@@ -33,14 +33,7 @@ function Profile() {
       <div className="container">
         <div className="user_info">
           <div className="img_container">
-            <img
-              src={
-                user.avatar
-                  ? `${import.meta.env.VITE_SERVER_URL}/uploads/images/${user.avatar}`
-                  : noUser
-              }
-              alt=""
-            />
+            <img src={user.avatar ? user.avatar : noUser} alt="" />
             <button popoverTarget="opt">
               <CameraIcon />
             </button>

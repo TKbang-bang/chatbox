@@ -10,10 +10,7 @@ function ShowImage({ url, close }) {
         <CloseIcon />
       </button>
 
-      <img
-        src={`${import.meta.env.VITE_SERVER_URL}/uploads/images/${url}`}
-        alt=""
-      />
+      <img src={url} alt="" />
     </div>
   );
 }

@@ -1,7 +1,3 @@
-import fs from "fs/promises";
-import path from "path";
-import { fileURLToPath } from "url";
-
 import myDate from "../utils/date.util.js";
 import pool from "../database/pool.js";
 import {
@@ -10,8 +6,10 @@ import {
   haveIBlockedHelper,
 } from "./socket.helper.js";
 import { getUserById } from "../helpers/users.helper.js";
-
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
+import {
+  deleteImageService,
+  uploadImageService,
+} from "../utils/uploadImages.util.js";
 
 export const setUserOnline = (socket, onlineUsers) => {
   if (!socket.userID) return socket.disconnect(true);
@@ -22,83 +20,107 @@ export const setUserOnline = (socket, onlineUsers) => {
 };
 
 export const createMessageService = async (userID, data) => {
-  if (data.type == "users") {
+  if (data.type === "users") {
     const haveIBlocked = await haveIBlockedHelper(userID, data.chatId);
-    if (haveIBlocked) throw new Error("You have blocked this user");
+    if (haveIBlocked) {
+      throw new Error("You have blocked this user");
+    }
 
     const amIBlocked = await amIBlockedHelper(userID, data.chatId);
-    if (amIBlocked) throw new Error("You are blocked by this user");
+    if (amIBlocked) {
+      throw new Error("You are blocked by this user");
+    }
 
     const chatParticipant = await getChatParticipantIdHelper(
       userID,
       data.chatId,
     );
-    if (!chatParticipant)
+    if (!chatParticipant) {
       throw new Error("You are not allowed to send message");
+    }
   }
 
-  const insertMessage = async () => {
+  const user = await getUserById(userID);
+
+  let message;
+  let uploadedMedia;
+
+  try {
     if (data.hasFile) {
-      const fileName = `${Date.now()}-${data.fileName}`;
+      const fileBuffer = Buffer.from(data.file);
 
-      try {
-        const filePath = path.join(
-          __dirname,
-          "../../public/uploads/images/",
-          fileName,
-        );
+      // Validate file size (10 MB)
+      if (fileBuffer.length > 10 * 1024 * 1024) {
+        throw new Error("File size exceeds the 10 MB limit");
+      }
 
-        await fs.writeFile(filePath, data.file);
+      // Determine media type
+      const mediaType = data.mimeType?.startsWith("video/")
+        ? "video"
+        : data.mimeType?.startsWith("image/")
+          ? "image"
+          : null;
 
-        // message
-        const { rows } = await pool.query(
-          `
+      if (!mediaType) {
+        throw new Error("Unsupported media type");
+      }
+
+      // Upload media to Cloudinary
+      uploadedMedia = await uploadImageService(fileBuffer, mediaType);
+
+      // Save message in database
+      const { rows } = await pool.query(
+        `
           INSERT INTO messages (
             chat_id,
             sender_id,
             content,
             media_type,
-            media_url)
-          VALUES ($1, $2, $3, $4, $5)
+            media_url,
+            media_public_id
+          )
+          VALUES ($1, $2, $3, $4, $5, $6)
           RETURNING *
         `,
-          [data.chatId, userID, data.message, "image", fileName],
-        );
+        [
+          data.chatId,
+          userID,
+          data.message,
+          mediaType,
+          uploadedMedia.url,
+          uploadedMedia.public_id,
+        ],
+      );
 
-        return rows[0];
-      } catch (error) {
-        await fs.unlink(
-          path.join(__dirname, "../../public/uploads/images/", fileName),
-        );
-        throw new Error("Unable to create message");
-      }
+      message = rows[0];
     } else {
-      try {
-        // message
-        const { rows } = await pool.query(
-          `
+      const { rows } = await pool.query(
+        `
           INSERT INTO messages (
             chat_id,
             sender_id,
             content
-          ) VALUES ($1, $2, $3)
+          )
+          VALUES ($1, $2, $3)
           RETURNING *
         `,
-          [data.chatId, userID, data.message],
-        );
+        [data.chatId, userID, data.message],
+      );
 
-        return rows[0];
-      } catch (error) {
-        console.log(error);
-        throw new Error("Unable to create message");
+      message = rows[0];
+    }
+  } catch (error) {
+    // Delete uploaded media if database insertion fails
+    if (uploadedMedia?.public_id) {
+      try {
+        await deleteImageService(uploadedMedia.public_id);
+      } catch (deleteError) {
+        console.error("Failed to delete uploaded media:", deleteError);
       }
     }
-  };
 
-  // getting user
-  const user = await getUserById(userID);
-
-  const message = await insertMessage();
+    throw error;
+  }
 
   return {
     id: message.id,

@@ -210,11 +210,7 @@ function ChatAside() {
                     key={dt.chat_id}
                   >
                     <img
-                      src={
-                        dt.user.avatar
-                          ? `${import.meta.env.VITE_SERVER_URL}/uploads/images/${dt.user.avatar}`
-                          : noUser
-                      }
+                      src={dt.user.avatar ? dt.user.avatar : noUser}
                       alt={dt.user.username}
                     />
 
@@ -247,11 +243,7 @@ function ChatAside() {
                     key={dt.chat_id}
                   >
                     <img
-                      src={
-                        dt.group.avatar
-                          ? `${import.meta.env.VITE_SERVER_URL}/uploads/images/${dt.group.avatar}`
-                          : noUser
-                      }
+                      src={dt.group.avatar ? dt.group.avatar : noUser}
                       alt={dt.group.name}
                     />
 

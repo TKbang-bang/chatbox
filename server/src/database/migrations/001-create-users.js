@@ -10,6 +10,7 @@ export const up = async (client) => {
       email VARCHAR(254) NOT NULL,
       password TEXT NOT NULL,
       avatar TEXT,
+      avatar_public_id TEXT,
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
       deleted_at TIMESTAMPTZ,
 

@@ -57,6 +57,7 @@ function Chat() {
           message,
           chatId,
           fileName: file.name,
+          mimeType: file.type,
           type: chat.chat_type,
         });
 
@@ -143,14 +144,7 @@ function Chat() {
         {user?.id && (
           <>
             <div className="info">
-              <img
-                src={
-                  user.avatar
-                    ? `${import.meta.env.VITE_SERVER_URL}/uploads/images/${user.avatar}`
-                    : noUser
-                }
-                alt="username"
-              />
+              <img src={user.avatar ? user.avatar : noUser} alt="username" />
               <h2>
                 {user.firstname} {user.lastname}
               </h2>
@@ -206,11 +200,7 @@ function Chat() {
           <>
             <div className="info">
               <img
-                src={
-                  group.avatar
-                    ? `${import.meta.env.VITE_SERVER_URL}/uploads/images/${group.avatar}`
-                    : noUser
-                }
+                src={group.avatar ? group.avatar : noUser}
                 alt={group.name}
               />
               <h2>{group.name}</h2>
@@ -271,11 +261,7 @@ function Chat() {
                     <>
                       {!msg.is_me && (
                         <img
-                          src={
-                            msg?.avatar
-                              ? `${import.meta.env.VITE_SERVER_URL}/uploads/images/${msg?.avatar}`
-                              : noUser
-                          }
+                          src={msg?.avatar ? msg?.avatar : noUser}
                           alt={msg?.username}
                         />
                       )}
@@ -291,7 +277,7 @@ function Chat() {
                           <img
                             className="img"
                             onClick={() => setSelectedImage(msg.media_url)}
-                            src={`${import.meta.env.VITE_SERVER_URL}/uploads/images/${msg.media_url}`}
+                            src={msg.media_url}
                             alt=""
                           />
                         )}
@@ -319,7 +305,7 @@ function Chat() {
                           <img
                             className="img"
                             onClick={() => setSelectedImage(msg.media_url)}
-                            src={`${import.meta.env.VITE_SERVER_URL}/uploads/images/${msg.media_url}`}
+                            src={msg.media_url}
                             alt=""
                           />
                         )}

@@ -8,6 +8,7 @@ export const up = async (client) => {
       content TEXT,
       media_type VARCHAR(10),
       media_url TEXT,
+      media_public_id TEXT,
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
       deleted_at TIMESTAMPTZ,
 

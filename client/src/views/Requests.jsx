@@ -196,11 +196,7 @@ function Requests() {
                   <article key={dt.id}>
                     <div className="user_info">
                       <img
-                        src={
-                          dt.avatar
-                            ? `${import.meta.env.VITE_SERVER_URL}/uploads/images/${dt.avatar}`
-                            : noUser
-                        }
+                        src={dt.avatar ? dt.avatar : noUser}
                         alt={dt.username}
                       />
 
@@ -246,20 +242,12 @@ function Requests() {
                     <div className="user_info">
                       <div className="imgs_container">
                         <img
-                          src={
-                            dt.user_avatar
-                              ? `${import.meta.env.VITE_SERVER_URL}/uploads/images/${dt.user_avatar}`
-                              : noUser
-                          }
+                          src={dt.user_avatar ? dt.user_avatar : noUser}
                           className="user_image"
                           alt={`${dt.username}`}
                         />
                         <img
-                          src={
-                            dt.group_avatar
-                              ? `${import.meta.env.VITE_SERVER_URL}/uploads/images/${dt.group_avatar}`
-                              : noUser
-                          }
+                          src={dt.group_avatar ? dt.group_avatar : noUser}
                           className="group_image"
                           alt={`${dt.name}`}
                         />

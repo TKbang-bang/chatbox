@@ -14,6 +14,7 @@ import {
   sendUserRequest,
 } from "../helpers/users.helper.js";
 import ServerError from "../middlewares/server.error.js";
+import { deleteImageService } from "../utils/uploadImages.util.js";
 
 export const sendRequestService = async (userID, type, id) => {
   if (type == "user") {
@@ -233,7 +234,7 @@ export const createGroupService = async (
   userID,
   name,
   description,
-  filename,
+  { avatar, avatarPublicId },
 ) => {
   const client = await pool.connect();
 
@@ -254,9 +255,10 @@ export const createGroupService = async (
         admin_user_id,
         name,
         description,
-        avatar
-      ) VALUES ($1, $2, $3, $4, $5)`,
-      [chat[0].id, userID, name, description, filename],
+        avatar,
+        avatar_public_id
+      ) VALUES ($1, $2, $3, $4, $5, $6)`,
+      [chat[0].id, userID, name, description, avatar, avatarPublicId],
     );
 
     // adding user into chat participants
@@ -298,15 +300,33 @@ export const getUserInfoService = async (userID) => {
   return user[0];
 };
 
-export const updateUserProfileService = async (userID, filename) => {
-  await pool.query(
+export const updateUserProfileService = async (
+  userID,
+  { avatar, avatarPublicId },
+) => {
+  const { rows } = await pool.query(
     `
+      WITH previous AS (
+        SELECT avatar_public_id
+        FROM users
+        WHERE id = $1
+      )
       UPDATE users
-      SET avatar = $2
+      SET avatar = $2,
+          avatar_public_id = $3
       WHERE id = $1
+      RETURNING
+        (SELECT avatar_public_id FROM previous)
+        AS old_avatar_public_id
     `,
-    [userID, filename],
+    [userID, avatar, avatarPublicId],
   );
+
+  if (!rows.length) {
+    throw new ServerError("User not found", 404);
+  }
+
+  await deleteImageService(rows[0].old_avatar_public_id);
 };
 
 export const blockUserService = async (userID, userId) => {

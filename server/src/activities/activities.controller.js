@@ -17,6 +17,11 @@ import {
   unblockUserService,
   updateUserProfileService,
 } from "./activities.service.js";
+import ServerError from "../middlewares/server.error.js";
+import {
+  deleteImageService,
+  uploadImageService,
+} from "../utils/uploadImages.util.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -114,16 +119,36 @@ export const groupRequestAcceptController = async (req, res, next) => {
 };
 
 export const createGroupController = async (req, res, next) => {
+  let newImage;
+  let databaseUpdated = false;
+
   try {
     const { name, description } = req.body;
     const { userID } = req;
-    const { filename } = req.file;
 
-    await createGroupService(userID, name, description, filename);
+    if (!req.file) throw new ServerError("Profile image is required", 400);
+    // const { filename } = req.file;
+
+    // upload new image
+    newImage = await uploadImageService(req.file.buffer);
+
+    await createGroupService(userID, name, description, {
+      avatar: newImage.url,
+      avatarPublicId: newImage.public_id,
+    });
+
+    databaseUpdated = true;
 
     res.status(204).end();
   } catch (error) {
-    req.file && (await unlink(req.file.path));
+    // delete new image only if database wasn't updated
+    if (newImage?.public_id && !databaseUpdated) {
+      try {
+        await deleteImageService(newImage.public_id);
+      } catch (deleteError) {
+        console.error("Failed to delete new avatar:", deleteError);
+      }
+    }
 
     next(error);
   }
@@ -142,15 +167,35 @@ export const getUserInfoController = async (req, res, next) => {
 };
 
 export const updateUserProfileController = async (req, res, next) => {
+  let newImage;
+  let databaseUpdated = false;
+
   try {
-    const { filename } = req.file;
     const { userID } = req;
 
-    await updateUserProfileService(userID, filename);
+    if (!req.file) throw new ServerError("Profile image is required", 400);
+
+    // upload new image
+    newImage = await uploadImageService(req.file.buffer);
+
+    // pdate database
+    await updateUserProfileService(userID, {
+      avatar: newImage.url,
+      avatarPublicId: newImage.public_id,
+    });
+
+    databaseUpdated = true;
 
     res.status(204).end();
   } catch (error) {
-    req.file && (await unlink(req.file.path));
+    // delete new image only if database wasn't updated
+    if (newImage?.public_id && !databaseUpdated) {
+      try {
+        await deleteImageService(newImage.public_id);
+      } catch (deleteError) {
+        console.error("Failed to delete new avatar:", deleteError);
+      }
+    }
 
     next(error);
   }

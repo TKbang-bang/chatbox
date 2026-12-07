@@ -7,6 +7,7 @@ export const up = async (client) => {
       name VARCHAR(50) NOT NULL,
       description TEXT,
       avatar TEXT,
+      avatar_public_id TEXT,
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
 
       CONSTRAINT unique_group_chat_id

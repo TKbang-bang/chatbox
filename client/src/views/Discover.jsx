@@ -186,7 +186,7 @@ function Discover() {
                 {dt.type == "user" && (
                   <article key={dt.id}>
                     <img
-                      src={`${dt.avatar ? `${import.meta.env.VITE_SERVER_URL}/uploads/images/${dt.avatar}` : noUser}`}
+                      src={`${dt.avatar ? dt.avatar : noUser}`}
                       alt={dt.username}
                     />
 
@@ -247,14 +247,7 @@ function Discover() {
                 )}
                 {dt.type == "group" && (
                   <article key={dt.id}>
-                    <img
-                      src={
-                        dt.avatar
-                          ? `${import.meta.env.VITE_SERVER_URL}/uploads/images/${dt.avatar}`
-                          : noUser
-                      }
-                      alt={dt.name}
-                    />
+                    <img src={dt.avatar ? dt.avatar : noUser} alt={dt.name} />
 
                     <div className="info">
                       <h2 className="name">
