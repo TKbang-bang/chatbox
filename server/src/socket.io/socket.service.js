@@ -33,8 +33,6 @@ export const setUserOffline = (socket, onlineUsers) => {
   if (sockets.size === 0) {
     onlineUsers.delete(socket.userID);
   }
-
-  console.log("Socket disconnected:", socket.id);
 };
 
 export const createMessageService = async (userID, data) => {

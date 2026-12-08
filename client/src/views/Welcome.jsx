@@ -19,7 +19,8 @@ function Welcome() {
     <main className="welcome">
       <a href="/" className="header first logo">
         <h1>
-          <ChatBox />
+          <img src="/icon.png" alt="" />
+          {/* <ChatBox /> */}
           <span>ChatBox</span>
         </h1>
       </a>

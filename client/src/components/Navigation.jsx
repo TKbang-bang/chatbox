@@ -26,7 +26,8 @@ function NavigationNav() {
     <nav className="navigation_nav" aria-label="Main navigation">
       <NavLink to="/chats" className="header first logo">
         <h1>
-          <ChatBox />
+          <img className="brand_icon" src="/icon.png" alt="" />
+          {/* <ChatBox /> */}
           <span>ChatBox</span>
         </h1>
       </NavLink>

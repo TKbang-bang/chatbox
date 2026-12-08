@@ -1,5 +1,5 @@
 {
-  "name": "server",
+  "name": "chatbox-server",
   "version": "1.0.0",
   "description": "",
   "main": "src/server.js",
@@ -11,7 +11,7 @@
     "db:seed": "node src/database/seed.js"
   },
   "keywords": [],
-  "author": "",
+  "author": "Woodley Tanis",
   "license": "ISC",
   "type": "module",
   "dependencies": {
