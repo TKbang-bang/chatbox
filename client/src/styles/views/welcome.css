@@ -28,6 +28,8 @@
       img {
         width: 3rem;
         object-fit: contain;
+        filter: brightness(0) saturate(100%) invert(52%) sepia(17%)
+          saturate(1000%) hue-rotate(178deg) brightness(92%) contrast(88%);
       }
 
       /* svg {

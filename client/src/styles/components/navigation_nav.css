@@ -31,8 +31,8 @@
         height: 1.8rem;
         flex-shrink: 0;
         object-fit: contain;
-        filter: brightness(0) saturate(100%) sepia(22%) hue-rotate(169deg)
-          saturate(430%) brightness(46%) contrast(88%);
+        filter: brightness(0) saturate(100%) invert(52%) sepia(17%)
+          saturate(1000%) hue-rotate(178deg) brightness(92%) contrast(88%);
       }
     }
   }
