@@ -18,14 +18,48 @@ import { deleteImageService } from "../utils/uploadImages.util.js";
 
 export const sendRequestService = async (userID, type, id) => {
   if (type == "user") {
+    if (userID === id)
+      throw new ServerError(
+        "You are not allowed to send a request to yourself",
+        400,
+      );
+
     const userById = await getUserById(id);
     if (!userById) throw new ServerError("User not found", 404);
+
+    // verify if chat already exists between both users
+    const { rows: existsChat } = await pool.query(
+      `
+        SELECT 1 FROM chats_participants cpts
+        JOIN chats c
+          ON c.id = cpts.chat_id
+          AND c.chat_type = 'users'
+          AND cpts.user_id = $1
+        WHERE EXISTS (
+          SELECT 1 FROM chats_participants cpts2
+          WHERE cpts2.chat_id = c.id AND cpts2.user_id = $2 
+        )
+      `,
+      [userID, id],
+    );
+    if (existsChat[0]) throw new ServerError("Chat already exists", 409);
 
     await sendUserRequest(userID, id);
     return;
   } else if (type == "group") {
     const groupById = await getGroupById(id);
     if (!groupById) throw new ServerError("Group not found", 404);
+
+    const { rows: existsChat } = await pool.query(
+      `
+        SELECT 1 FROM groups g
+        JOIN chats_participants cpts
+        ON cpts.chat_id = g.chat_id
+        WHERE g.id = $1 AND cpts.user_id = $2
+      `,
+      [id, userID],
+    );
+    if (existsChat[0]) throw new ServerError("Chat already exists", 409);
 
     await sendGroupRequest(userID, id);
     return;

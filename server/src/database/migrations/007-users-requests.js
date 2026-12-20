@@ -6,6 +6,8 @@ export const up = async (client) => {
       to_user_id UUID NOT NULL,
       sent_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
 
+      CONSTRAINT no_auto_request
+        CHECK(sender_user_id <> to_user_id),
       CONSTRAINT sender_user_fk
         FOREIGN KEY (sender_user_id)
         REFERENCES users(id)
