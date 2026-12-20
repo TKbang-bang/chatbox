@@ -7,8 +7,8 @@ import { seed as seedGroups } from "./seeders/groups.seeder.js";
 import { seed as seedChatsPaticipants } from "./seeders/chats_participants.seeder.js";
 import { seed as seedMessages } from "./seeders/messages.seeder.js";
 import { seed as seedBlockedUsers } from "./seeders/blocked_users.seeder.js";
-import { seed as seedUsersRequests } from "./seeders/users_requests.seeder.js";
-import { seed as seedGroupsRequests } from "./seeders/groups_requests.seeder.js";
+// import { seed as seedUsersRequests } from "./seeders/users_requests.seeder.js";
+// import { seed as seedGroupsRequests } from "./seeders/groups_requests.seeder.js";
 
 const seed = async () => {
   const client = await pool.connect();
@@ -23,8 +23,8 @@ const seed = async () => {
     await seedMessages(client);
     await seedBlockedUsers(client);
 
-    await seedUsersRequests(client);
-    await seedGroupsRequests(client);
+    // await seedUsersRequests(client);
+    // await seedGroupsRequests(client);
 
     await client.query("COMMIT");
 
