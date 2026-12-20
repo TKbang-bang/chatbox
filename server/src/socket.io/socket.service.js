@@ -10,6 +10,7 @@ import {
   deleteImageService,
   uploadImageService,
 } from "../utils/uploadImages.util.js";
+import { verifyUserInChat } from "../helpers/groups.helper.js";
 
 export const setUserOnline = (socket, onlineUsers) => {
   if (!socket.userID) {
@@ -37,16 +38,19 @@ export const setUserOffline = (socket, onlineUsers) => {
 
 export const createMessageService = async (userID, data) => {
   if (data.type === "users") {
+    // verifying if the user has blocked the user the message has been sent to
     const haveIBlocked = await haveIBlockedHelper(userID, data.chatId);
     if (haveIBlocked) {
       throw new Error("You have blocked this user");
     }
 
+    // verifying if the user has been blocked by the user the message has been sent to
     const amIBlocked = await amIBlockedHelper(userID, data.chatId);
     if (amIBlocked) {
       throw new Error("You are blocked by this user");
     }
 
+    // verifying if the user belongs to the private chat
     const chatParticipant = await getChatParticipantIdHelper(
       userID,
       data.chatId,
@@ -54,6 +58,10 @@ export const createMessageService = async (userID, data) => {
     if (!chatParticipant) {
       throw new Error("You are not allowed to send message");
     }
+  } else if (data.type == "group") {
+    // verifying if the user belongs to the group chat
+    const isUserAllowed = await verifyUserInChat(userID, data.chatId);
+    if (!isUserAllowed) throw new Error("You are not allowed to send message");
   }
 
   const user = await getUserById(userID);

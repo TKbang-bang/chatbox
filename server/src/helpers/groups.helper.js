@@ -80,3 +80,20 @@ export const declineGroupRequests = async (userID, groupId, senderId) => {
     [userID, senderId, groupId],
   );
 };
+
+export const verifyUserInChat = async (userID, chatId) => {
+  const { rows } = await pool.query(
+    `
+      SELECT 1
+      FROM chats_participants cpts
+      JOIN chats c ON c.id = cpts.chat_id
+      WHERE cpts.chat_id = $1
+        AND cpts.user_id = $2
+        AND c.chat_type = 'group'
+      LIMIT 1
+    `,
+    [chatId, userID],
+  );
+
+  return rows.length > 0;
+};
