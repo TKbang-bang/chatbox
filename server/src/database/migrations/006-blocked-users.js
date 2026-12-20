@@ -6,6 +6,8 @@ export const up = async (client) => {
       blocked_user_id UUID NOT NULL,
       blocked_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
 
+      CONSTRAINT unique_blocker_blocked
+        UNIQUE(blocker_user_id, blocked_user_id),
       CONSTRAINT blocker_user_fk
         FOREIGN KEY (blocker_user_id)
         REFERENCES users(id)
