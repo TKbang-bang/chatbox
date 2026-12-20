@@ -17,58 +17,138 @@ import ServerError from "../middlewares/server.error.js";
 import { deleteImageService } from "../utils/uploadImages.util.js";
 
 export const sendRequestService = async (userID, type, id) => {
-  if (type == "user") {
-    if (userID === id)
+  if (type === "user") {
+    if (userID === id) {
       throw new ServerError(
         "You are not allowed to send a request to yourself",
         400,
       );
+    }
 
-    const userById = await getUserById(id);
-    if (!userById) throw new ServerError("User not found", 404);
+    const client = await pool.connect();
+    try {
+      await client.query("BEGIN");
 
-    // verify if chat already exists between both users
-    const { rows: existsChat } = await pool.query(
-      `
-        SELECT 1 FROM chats_participants cpts
-        JOIN chats c
-          ON c.id = cpts.chat_id
-          AND c.chat_type = 'users'
-          AND cpts.user_id = $1
-        WHERE EXISTS (
-          SELECT 1 FROM chats_participants cpts2
-          WHERE cpts2.chat_id = c.id AND cpts2.user_id = $2 
-        )
-      `,
-      [userID, id],
-    );
-    if (existsChat[0]) throw new ServerError("Chat already exists", 409);
+      // lock both users to prevent simultaneous reciprocal requests.
+      const { rows: users } = await client.query(
+        `
+          SELECT id
+          FROM users
+          WHERE id = ANY($1::uuid[])
+          ORDER BY id
+          FOR UPDATE
+        `,
+        [[userID, id]],
+      );
+      if (users.length !== 2) {
+        throw new ServerError("User not found", 404);
+      }
 
-    await sendUserRequest(userID, id);
-    return;
-  } else if (type == "group") {
+      // verify if a request already exists in either direction.
+      const { rows: existsRequest } = await client.query(
+        `
+          SELECT 1
+          FROM users_requests
+          WHERE
+            (sender_user_id = $1 AND to_user_id = $2)
+            OR
+            (sender_user_id = $2 AND to_user_id = $1)
+          LIMIT 1
+        `,
+        [userID, id],
+      );
+
+      if (existsRequest[0]) {
+        throw new ServerError(
+          "A request has already been sent between you and this user",
+          409,
+        );
+      }
+
+      // verify if a private chat already exists between both users.
+      const { rows: existsChat } = await client.query(
+        `
+          SELECT 1
+          FROM chats_participants cpts
+          JOIN chats c
+            ON c.id = cpts.chat_id
+          WHERE
+            c.chat_type = 'users'
+            AND cpts.user_id = $1
+            AND EXISTS (
+              SELECT 1
+              FROM chats_participants cpts2
+              WHERE
+                cpts2.chat_id = c.id
+                AND cpts2.user_id = $2
+            )
+          LIMIT 1
+        `,
+        [userID, id],
+      );
+
+      if (existsChat[0]) {
+        throw new ServerError("Chat already exists", 409);
+      }
+
+      // create the request.
+      await client.query(
+        `
+          INSERT INTO users_requests
+            (sender_user_id, to_user_id)
+          VALUES ($1, $2)
+        `,
+        [userID, id],
+      );
+
+      await client.query("COMMIT");
+      return;
+    } catch (error) {
+      await client.query("ROLLBACK");
+
+      // handle a duplicate request if another code path bypasses the locks.
+      if (error.code === "23505") {
+        throw new ServerError(
+          "A request has already been sent between you and this user",
+          409,
+        );
+      }
+
+      throw error;
+    } finally {
+      client.release();
+    }
+  }
+
+  if (type === "group") {
     const groupById = await getGroupById(id);
-    if (!groupById) throw new ServerError("Group not found", 404);
+    if (!groupById) {
+      throw new ServerError("Group not found", 404);
+    }
 
+    // verify if the user already belongs to the group.
     const { rows: existsChat } = await pool.query(
       `
-        SELECT 1 FROM groups g
+        SELECT 1
+        FROM groups g
         JOIN chats_participants cpts
-        ON cpts.chat_id = g.chat_id
-        WHERE g.id = $1 AND cpts.user_id = $2
+          ON cpts.chat_id = g.chat_id
+        WHERE
+          g.id = $1
+          AND cpts.user_id = $2
+        LIMIT 1
       `,
       [id, userID],
     );
-    if (existsChat[0]) throw new ServerError("Chat already exists", 409);
+    if (existsChat[0]) {
+      throw new ServerError("You already belong to this group", 409);
+    }
 
     await sendGroupRequest(userID, id);
     return;
-  } else {
-    throw new ServerError(
-      "How the fuck did you even reach this message bro????",
-      409,
-    );
   }
+
+  throw new ServerError("Invalid request type", 400);
 };
 
 export const deleteRequestService = async (userID, type, id) => {
