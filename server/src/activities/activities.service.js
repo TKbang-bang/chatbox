@@ -340,6 +340,9 @@ export const updateUserProfileService = async (
 };
 
 export const blockUserService = async (userID, userId) => {
+  if (userID === userId)
+    throw new ServerError("You cannot block yourself", 400);
+
   await pool.query(
     `
       INSERT INTO blocked_users
