@@ -37,7 +37,7 @@ const chats = [
 
 export const seed = async (client) => {
   for (const chat of chats) {
-    const { rows } = await client.query(
+    await client.query(
       `INSERT INTO chats (
         chat_type
       )
