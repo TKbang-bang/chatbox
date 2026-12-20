@@ -150,13 +150,16 @@ export const getUserChatMessagesService = async (userID, chatId) => {
   // verifying if user belongs to chat
   const { rows: isUserInChat } = await pool.query(
     `
-      SELECT * FROM chats_participants
+      SELECT 1
+      FROM chats_participants
       WHERE user_id = $1 AND chat_id = $2
     `,
     [userID, chatId],
   );
-  if (!isUserInChat[0])
+
+  if (!isUserInChat[0]) {
     throw new ServerError("You dont belong to this chat", 403);
+  }
 
   if (chat[0].chat_type == "users") {
     // getting user

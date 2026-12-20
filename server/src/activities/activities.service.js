@@ -326,7 +326,17 @@ export const updateUserProfileService = async (
     throw new ServerError("User not found", 404);
   }
 
-  await deleteImageService(rows[0].old_avatar_public_id);
+  const oldAvatarPublicId = rows[0].old_avatar_public_id;
+
+  if (oldAvatarPublicId) {
+    try {
+      await deleteImageService(oldAvatarPublicId);
+    } catch (error) {
+      console.error("Failed to delete previous profile image:", error);
+    }
+  }
+
+  return rows[0];
 };
 
 export const blockUserService = async (userID, userId) => {
