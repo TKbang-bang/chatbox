@@ -652,112 +652,104 @@ export const unblockUserService = async (userID, userId) => {
 };
 
 export const leaveGroupService = async (userID, groupId) => {
-  // getting group
-  const { rows: group } = await pool.query(
-    `SELECT * FROM groups WHERE id = $1`,
-    [groupId],
-  );
-  if (!group[0]) throw new ServerError("Group not found", 404);
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
 
-  // getting user
-  const { rows: currentUser } = await pool.query(
-    `
-        SELECT * FROM users
+    // get and lock group
+    const { rows: group } = await client.query(
+      `
+        SELECT id, chat_id, admin_user_id
+        FROM groups
         WHERE id = $1
+        FOR UPDATE
       `,
-    [userID],
-  );
-
-  if (group[0].admin_user_id != userID) {
-    // leaving as member
-    await pool.query(
-      `
-        DELETE FROM chats_participants
-        WHERE chat_id = $2 AND user_id = $1
-      `,
-      [userID, group[0].chat_id],
+      [groupId],
     );
+    if (!group[0]) throw new ServerError("Group not found", 404);
 
-    // leave message
-    await pool.query(
-      `
-        INSERT INTO messages (chat_id, message_type, content)
-        VALUES ($1, 'system', $2)  
-      `,
-      [group[0].chat_id, `${currentUser[0].username} left the chat`],
+    // get current user
+    const { rows: currentUser } = await client.query(
+      `SELECT username FROM users WHERE id = $1`,
+      [userID],
     );
-  } else {
-    // leave as admin
-    const client = await pool.connect();
+    if (!currentUser[0]) throw new ServerError("User not found", 404);
 
-    try {
-      await client.query("BEGIN");
-
-      // getting oldest user apart of current admin
-      const { rows: user } = await client.query(
+    // if user is admin, assign a new admin
+    if (group[0].admin_user_id === userID) {
+      const { rows: newAdmin } = await client.query(
         `
-          SELECT
-            u.*
+          SELECT u.id, u.username
           FROM users u
           JOIN chats_participants cpts
-          ON cpts.user_id = u.id AND cpts.chat_id = $2
-          WHERE u.id != $1
+            ON cpts.user_id = u.id
+          WHERE cpts.chat_id = $1
+            AND u.id <> $2
           ORDER BY cpts.joined_at ASC
           LIMIT 1
+          FOR UPDATE OF u
         `,
-        [userID, group[0].chat_id],
+        [group[0].chat_id, userID],
       );
+      if (!newAdmin[0])
+        throw new ServerError(
+          "You cannot leave because you are the only group member",
+          409,
+        );
 
-      if (!user[0]) throw new Error("myErr,You can not leave");
-
-      // update admin user admin to new admin
-      await client.query(
+      const updatedAdmin = await client.query(
         `
           UPDATE groups
           SET admin_user_id = $1
           WHERE id = $2
         `,
-        [user[0].id, group[0].id],
+        [newAdmin[0].id, groupId],
       );
+      if (updatedAdmin.rowCount !== 1)
+        throw new Error("Failed to assign new group admin");
 
-      // deleting user from chats participants
+      // new admin system message
       await client.query(
         `
-          DELETE FROM chats_participants
-          WHERE user_id = $1 AND chat_id = $2
+          INSERT INTO messages (chat_id, message_type, content)
+          VALUES ($1, 'system', $2)
         `,
-        [userID, group[0].chat_id],
+        [group[0].chat_id, `${newAdmin[0].username} is now admin`],
       );
-
-      // leave message
-      await client.query(
-        `
-        INSERT INTO messages (chat_id, message_type, content)
-        VALUES ($1, 'system', $2)  
-      `,
-        [group[0].chat_id, `${currentUser[0].username} left the chat`],
-      );
-
-      // new admin message
-      await client.query(
-        `
-        INSERT INTO messages (chat_id, message_type, content)
-        VALUES ($1, 'system', $2)  
-      `,
-        [group[0].chat_id, `${user[0].username} is now admin`],
-      );
-
-      await client.query("COMMIT");
-    } catch (error) {
-      await client.query("ROLLBACK");
-
-      let message = null;
-
-      if (error.message.startsWith("myErr"))
-        message = error.message.split(",")[1];
-      throw new ServerError(message ? message : "Internal server error", 500);
-    } finally {
-      client.release();
     }
+
+    // remove user from group
+    const deletedUser = await client.query(
+      `
+        DELETE FROM chats_participants
+        WHERE chat_id = $1 AND user_id = $2
+      `,
+      [group[0].chat_id, userID],
+    );
+    if (deletedUser.rowCount !== 1)
+      throw new ServerError("You are not a member of this group", 409);
+
+    // leave system message
+    const leaveMessage = await client.query(
+      `
+        INSERT INTO messages (chat_id, message_type, content)
+        VALUES ($1, 'system', $2)
+      `,
+      [group[0].chat_id, `${currentUser[0].username} left the chat`],
+    );
+    if (leaveMessage.rowCount !== 1)
+      throw new Error("Failed to create leave message");
+
+    await client.query("COMMIT");
+  } catch (error) {
+    await client.query("ROLLBACK");
+
+    if (error instanceof ServerError) {
+      throw error;
+    }
+
+    throw new ServerError("Internal server error", 500);
+  } finally {
+    client.release();
   }
 };
