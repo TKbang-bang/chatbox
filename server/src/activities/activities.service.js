@@ -42,6 +42,23 @@ export const sendRequestService = async (userID, type, id) => {
       );
       if (users.length !== 2) throw new ServerError("User not found", 404);
 
+      // verify if one of the users is blocked by the other
+      const { rows: isUserBlocked } = await client.query(
+        `
+          SELECT 1
+          FROM blocked_users
+          WHERE (blocker_user_id = $1 AND blocked_user_id = $2)
+            OR (blocker_user_id = $2 AND blocked_user_id = $1)
+          LIMIT 1
+        `,
+        [userID, id],
+      );
+      if (isUserBlocked[0])
+        throw new ServerError(
+          "You cannot send a request because one of you has blocked the other",
+          403,
+        );
+
       // verify if a request already exists in either direction
       const { rows: existsRequest } = await client.query(
         `
@@ -55,7 +72,6 @@ export const sendRequestService = async (userID, type, id) => {
         `,
         [userID, id],
       );
-
       if (existsRequest[0])
         throw new ServerError(
           "A request has already been sent between you and this user",
@@ -83,7 +99,6 @@ export const sendRequestService = async (userID, type, id) => {
         `,
         [userID, id],
       );
-
       if (existsChat[0]) throw new ServerError("Chat already exists", 409);
 
       // create the request
