@@ -248,45 +248,116 @@ export const groupRequestsDeclineService = async (
 };
 
 export const requestAcceptService = async (userID, id) => {
-  const { rows } = await pool.query(
-    "SELECT * FROM users_requests WHERE sender_user_id = $1 AND to_user_id = $2",
-    [id, userID],
-  );
-  if (!rows[0]) throw new ServerError("request not found", 404);
-
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
 
-    // creating chat
-    const { rows: chat } = await client.query(
-      `INSERT INTO chats (chat_type) VALUES ('users') RETURNING *`,
-    );
-    const chatID = chat[0].id;
-
-    // inserting participants
-    await client.query(
-      `INSERT INTO chats_participants (chat_id, user_id) VALUES ($1, $2), ($1, $3)`,
-      [chatID, userID, id],
-    );
-
-    // first message (system message)
-    await client.query(
-      `INSERT INTO messages (chat_id, message_type, content) VALUES ($1, 'system', 'Chat created')`,
-      [chatID],
-    );
-
-    // deleting request
-    await client.query(
-      `DELETE FROM users_requests WHERE sender_user_id = $1 AND to_user_id = $2`,
+    // verify if the request exists and lock it
+    const { rows: request } = await client.query(
+      `
+        SELECT id
+        FROM users_requests
+        WHERE sender_user_id = $1
+          AND to_user_id = $2
+        FOR UPDATE
+      `,
       [id, userID],
     );
+    if (!request[0]) {
+      throw new ServerError("Request not found", 404);
+    }
+
+    // verify if a private chat already exists between both users
+    const { rows: existsChat } = await client.query(
+      `
+        SELECT 1
+        FROM chats_participants cpts
+        JOIN chats c
+          ON c.id = cpts.chat_id
+        WHERE c.chat_type = 'users'
+          AND cpts.user_id = $1
+          AND EXISTS (
+            SELECT 1
+            FROM chats_participants cpts2
+            WHERE cpts2.chat_id = cpts.chat_id
+              AND cpts2.user_id = $2
+          )
+        LIMIT 1
+      `,
+      [userID, id],
+    );
+    if (existsChat[0]) {
+      throw new ServerError(
+        "Private chat already exists between you and this user",
+        409,
+      );
+    }
+
+    // creating private chat
+    const { rows: chat } = await client.query(
+      `
+        INSERT INTO chats (chat_type)
+        VALUES ('users')
+        RETURNING id
+      `,
+    );
+    if (chat.length !== 1) {
+      throw new Error("Failed to create private chat");
+    }
+
+    const chatID = chat[0].id;
+
+    // insert both participants
+    const participants = await client.query(
+      `
+        INSERT INTO chats_participants (chat_id, user_id)
+        VALUES ($1, $2), ($1, $3)
+      `,
+      [chatID, userID, id],
+    );
+    if (participants.rowCount !== 2) {
+      throw new Error("Failed to add chat participants");
+    }
+
+    // create the initial system message
+    const message = await client.query(
+      `
+        INSERT INTO messages (chat_id, message_type, content)
+        VALUES ($1, 'system', 'Chat created')
+      `,
+      [chatID],
+    );
+    if (message.rowCount !== 1) {
+      throw new Error("Failed to create initial chat message");
+    }
+
+    // delete the accepted request
+    const deletedRequest = await client.query(
+      `
+        DELETE FROM users_requests
+        WHERE sender_user_id = $1
+          AND to_user_id = $2
+      `,
+      [id, userID],
+    );
+    if (deletedRequest.rowCount !== 1) {
+      throw new ServerError("Request is no longer available", 409);
+    }
 
     await client.query("COMMIT");
   } catch (error) {
     await client.query("ROLLBACK");
 
-    console.log(error);
+    if (error instanceof ServerError) {
+      throw error;
+    }
+
+    if (error.code === "23505") {
+      throw new ServerError(
+        "Private chat already exists between you and this user",
+        409,
+      );
+    }
 
     throw new ServerError("Internal server error", 500);
   } finally {
@@ -295,48 +366,100 @@ export const requestAcceptService = async (userID, id) => {
 };
 
 export const groupRequestAcceptService = async (userID, senderId, groupId) => {
-  // verify if user is admin
-  const { rows: group } = await pool.query(
-    `SELECT * FROM groups WHERE id = $2 AND admin_user_id = $1`,
-    [userID, groupId],
-  );
-  if (!group[0])
-    throw new ServerError("Group not found or user may not be admin", 409);
-
   const client = await pool.connect();
-
   try {
     await client.query("BEGIN");
 
-    // adding user in group chat
-    await client.query(
-      `INSERT INTO chats_participants (chat_id, user_id) VALUES ($1, $2)`,
-      [group[0].chat_id, senderId],
-    );
-
-    // getting username
-    const { rows: user } = await client.query(
-      `SELECT username FROM users WHERE id = $1`,
-      [senderId],
-    );
-    // creating join message
-    await client.query(
-      `INSERT INTO messages (chat_id, message_type, content) VALUES ($1, 'system', $2)`,
-      [group[0].chat_id, `${user[0].username} has joined the chat`],
-    );
-
-    // deleting request
-    await client.query(
+    // verify if the group exists
+    const { rows: group } = await client.query(
       `
-      DELETE FROM groups_requests
-      WHERE sender_user_id = $1 AND to_group_id = $2
-    `,
+        SELECT
+          *
+        FROM groups
+        WHERE id = $1
+      `,
+      [groupId],
+    );
+    if (!group[0]) {
+      throw new ServerError("Group not found", 404);
+    }
+    // verify if user is admin
+    if (group[0].admin_user_id !== userID)
+      throw new ServerError("You are not allowed", 403);
+
+    // verify if the request exists and lock it
+    const { rows: request } = await client.query(
+      `
+        SELECT 1
+        FROM groups_requests
+        WHERE sender_user_id = $1
+          AND to_group_id = $2
+        FOR UPDATE
+      `,
       [senderId, groupId],
     );
+    if (!request[0]) {
+      throw new ServerError("User request was not found", 404);
+    }
+
+    // verify if the user exists
+    const { rows: user } = await client.query(
+      `
+        SELECT username
+        FROM users
+        WHERE id = $1
+      `,
+      [senderId],
+    );
+    if (!user[0]) throw new ServerError("User not found", 404);
+
+    // adding user to group chat
+    const addingUser = await client.query(
+      `
+        INSERT INTO chats_participants
+          (chat_id, user_id)
+        VALUES ($1, $2)
+      `,
+      [group[0].chat_id, senderId],
+    );
+    if (addingUser.rowCount !== 1)
+      throw new Error("Failed to add user to group");
+
+    // creating join system message
+    const joinMessage = await client.query(
+      `
+        INSERT INTO messages
+          (chat_id, message_type, content)
+        VALUES ($1, 'system', $2)
+      `,
+      [group[0].chat_id, `${user[0].username} has joined the chat`],
+    );
+    if (joinMessage.rowCount !== 1)
+      throw new Error("Failed to create join message");
+
+    // delete accepted request
+    const deletedRequest = await client.query(
+      `
+        DELETE FROM groups_requests
+        WHERE sender_user_id = $1
+          AND to_group_id = $2
+      `,
+      [senderId, groupId],
+    );
+    if (deletedRequest.rowCount !== 1)
+      throw new ServerError("Request is no longer available", 409);
 
     await client.query("COMMIT");
   } catch (error) {
     await client.query("ROLLBACK");
+
+    if (error instanceof ServerError) {
+      throw error;
+    }
+
+    if (error.code === "23505") {
+      throw new ServerError("User already belongs to this group", 409);
+    }
 
     throw new ServerError("Internal server error", 500);
   } finally {
