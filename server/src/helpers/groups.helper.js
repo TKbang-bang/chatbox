@@ -67,17 +67,14 @@ export const getGroupsRequests = async (userID, page, limit) => {
   return { data, total };
 };
 
-export const declineGroupRequests = async (userID, groupId, senderId) => {
-  await pool.query(
+export const declineGroupRequests = async (client, senderId, groupId) => {
+  return await client.query(
     `
-    DELETE FROM groups_requests gr
-    WHERE (gr.sender_user_id = $2 AND gr.to_group_id = $3)
-      AND EXISTS (
-        SELECT 1 FROM groups g
-        WHERE g.id = gr.to_group_id AND g.admin_user_id = $1
-      )
-  `,
-    [userID, senderId, groupId],
+      DELETE FROM groups_requests
+      WHERE sender_user_id = $1
+        AND to_group_id = $2
+    `,
+    [senderId, groupId],
   );
 };
 

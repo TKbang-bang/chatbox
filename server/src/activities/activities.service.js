@@ -242,9 +242,60 @@ export const groupRequestsDeclineService = async (
   senderId,
   groupId,
 ) => {
-  await declineGroupRequests(userID, groupId, senderId);
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
 
-  return;
+    // verify admin permission and lock the group
+    const { rows: group } = await client.query(
+      `
+        SELECT id
+        FROM groups
+        WHERE id = $1
+        FOR UPDATE
+      `,
+      [groupId],
+    );
+    if (!group[0]) {
+      throw new ServerError("Group not found", 404);
+    }
+    if (group[0].admin_user_id !== userID)
+      throw new ServerError("You are not allowed", 403);
+
+    // verify that the request exists and lock it
+    const { rows: request } = await client.query(
+      `
+        SELECT 1
+        FROM groups_requests
+        WHERE sender_user_id = $1
+          AND to_group_id = $2
+        FOR UPDATE
+      `,
+      [senderId, groupId],
+    );
+    if (!request[0]) throw new ServerError("User request was not found", 404);
+
+    // delete the request
+    const deletedRequest = await declineGroupRequests(
+      client,
+      senderId,
+      groupId,
+    );
+    if (deletedRequest.rowCount !== 1)
+      throw new ServerError("Request is no longer available", 409);
+
+    await client.query("COMMIT");
+  } catch (error) {
+    await client.query("ROLLBACK");
+
+    if (error instanceof ServerError) {
+      throw error;
+    }
+
+    throw new ServerError("Internal server error", 500);
+  } finally {
+    client.release();
+  }
 };
 
 export const requestAcceptService = async (userID, id) => {
