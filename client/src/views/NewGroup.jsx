@@ -32,6 +32,7 @@ function NewGroup() {
           <input
             type="file"
             id="file"
+            accept="image/*"
             onChange={(e) => setFile(e.target.files[0])}
           />
 
