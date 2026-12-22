@@ -340,6 +340,7 @@ function Chat() {
             <input
               type="file"
               id="file"
+              accept="image/*"
               className="file"
               onChange={handleChange}
             />
