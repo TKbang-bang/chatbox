@@ -6,7 +6,9 @@ export const up = async (client) => {
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
 
       CONSTRAINT chats_type_check
-        CHECK (chat_type IN ('users', 'group'))
+        CHECK (chat_type IN ('users', 'group')),
+      CONSTRAINT unique_chat_id_type
+        UNIQUE (id, chat_type)
     );
   `);
 };
